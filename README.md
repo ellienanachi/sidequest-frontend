@@ -31,6 +31,6 @@ Open <http://localhost:5173>.
 | `src/App.jsx` | The root component. Decides which page to show. |
 | `src/pages/` | One component per screen, e.g. `QuestBoard.jsx`. Pages fetch their data from `/api`. |
 | `src/components/` | Smaller pieces used by pages, e.g. `QuestCard.jsx`. They get their data through props. |
-| `src/components/<name>/` | Each teammate keeps their own components in a folder named after them, e.g. `src/components/chad/messages/`. Only edit your own folder. |
+| `src/pages/<name>/` and `src/components/<name>/` | Each teammate keeps their own pages and components in folders named after them, e.g. `src/pages/chad/Messages.jsx` and `src/components/chad/messages/`. Only edit your own folders. |
 | `src/utils/format.js` | Helpers that format values for the screen (`peso`, `titleCase`, `shortName`). |
 | `src/index.css` | Colors, fonts and styles from the Figma prototype. |
