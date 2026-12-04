@@ -1,9 +1,6 @@
-import QuestBoard from './pages/QuestBoard.jsx'
-
-// The root component. For now the app has one page: the Quest Board.
-// When we add more pages (Quest Details, Profile) this is where we'll switch between them.
+// The root component. A placeholder until the Messages page is wired in (Step 2).
 function App() {
-  return <QuestBoard />
+  return <p>SideQuest/s</p>;
 }
 
-export default App
+export default App;
