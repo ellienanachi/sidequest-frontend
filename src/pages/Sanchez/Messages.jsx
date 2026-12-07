@@ -1,1 +1,5 @@
-// Messages page: the only part of this page that fetches. Uses the /api/messages endpoints, GET /api/quests/{id} and POST /api/reports.
+function Messages() {
+  return <p>The Messages page comes in Step 9.</p>
+}
+
+export default Messages
