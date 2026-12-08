@@ -62,3 +62,15 @@ button {
   color: var(--cream); 
   font-size: 13px; 
 }
+
+/*LANDING PAGE*/
+.landing { position: relative; min-height: 100vh; background: var(--forest); display: grid; place-items: center; overflow: hidden; }
+.beam { position: absolute; inset: 0; background: var(--cream);
+        clip-path: polygon(45% 0, 55% 0, 92% 100%, 3% 100%); }   /* the spotlight triangle */
+.bulb { position: absolute; top: -500px; left: 50%; transform: translateX(-50%); color: var(--tan); }
+.login { position: relative; display: grid; gap: 14px; width: min(460px, 85%); margin-top: 60px; text-align: center; }
+.login h1 { font-size: clamp(36px, 6vw, 52px); text-shadow: 3px 3px 0 var(--tan); margin-bottom: 10px; }
+.login input { border: 0; border-radius: 8px; padding: 14px; text-align: center; font: inherit;
+               background: var(--sage); color: var(--cream); box-shadow: 0 4px 0 var(--tan); }
+.login input::placeholder { color: var(--cream); }
+.login .btn { box-shadow: 0 4px 0 var(--tan); }

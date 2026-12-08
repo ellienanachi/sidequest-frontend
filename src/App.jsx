@@ -5,6 +5,7 @@ import Messages from "./pages/Sanchez/Messages.jsx";
 
 //DelaCruz Pages
 import Home from "./pages/DelaCruz/Home.jsx";
+import LandingPage from "./pages/DelaCruz/LandingPage.jsx"
 
 function pickPage(route) {
   if (route === "#/messages") return <Messages />;
@@ -27,7 +28,11 @@ function App() {
     };
   }, []);
 
-  const route = hash === "" ? "#/messages" : hash;
+  const route = hash === "" || hash === "#/" ? "#/landing" : hash;
+
+  if (route === "#/landing") {
+    return <LandingPage />;
+  }
 
   return <Layout hash={route}>{pickPage(route)}</Layout>;
 }
