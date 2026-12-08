@@ -2,8 +2,9 @@ import { Routes, Route } from 'react-router'
 import Layout from './components/Sanchez/common/Layout.jsx'
 import NotFound from './components/Sanchez/common/NotFound.jsx'
 import Messages from './pages/Sanchez/Messages.jsx'
-import Landing from './pages/DelaCruz/Landing.jsx'        
-import Dashboard from './pages/DelaCruz/Dashboard.jsx'    
+
+/* DELA CRUZ IMPORT*/
+import Landing from './pages/DelaCruz/LandingPage.jsx'         
 
 function App() {
   return (
@@ -11,7 +12,7 @@ function App() {
       <Route path="/" element={<Landing />} />   
 
       <Route element={<Layout />}>
-        <Route path="/home" element={<Dashboard />} />         
+     
         <Route path="/messages" element={<Messages />} />
         <Route path="*" element={<NotFound />} />
       </Route>
