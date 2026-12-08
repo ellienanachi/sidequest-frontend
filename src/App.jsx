@@ -3,8 +3,10 @@ import Layout from './components/Sanchez/common/Layout.jsx'
 import NotFound from './components/Sanchez/common/NotFound.jsx'
 import Messages from './pages/Sanchez/Messages.jsx'
 
+
 /* DELA CRUZ IMPORT*/
-import Landing from './pages/DelaCruz/LandingPage.jsx'         
+import Landing from './pages/DelaCruz/LandingPage.jsx' 
+import Dashboard from './pages/DelaCruz/Dashboard.jsx';        
 
 function App() {
   return (
@@ -12,7 +14,7 @@ function App() {
       <Route path="/" element={<Landing />} />   
 
       <Route element={<Layout />}>
-     
+        <Route path="/home" element={<Dashboard />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="*" element={<NotFound />} />
       </Route>
