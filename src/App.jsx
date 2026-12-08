@@ -1,40 +1,22 @@
-import { useEffect, useState } from "react";
-import Layout from "./components/Sanchez/common/Layout.jsx";
-import NotFound from "./components/Sanchez/common/NotFound.jsx";
-import Messages from "./pages/Sanchez/Messages.jsx";
-
-//DelaCruz Pages
-import DashBoard from "./pages/DelaCruz/DashBoard.jsx";
-import LandingPage from "./pages/DelaCruz/LandingPage.jsx"
-
-function pickPage(route) {
-  if (route === "#/messages") return <Messages />;
-  else if (route === "#/home") return <DashBoard />
-
-  return <NotFound />;
-}
+import { Routes, Route } from 'react-router'
+import Layout from './components/Sanchez/common/Layout.jsx'
+import NotFound from './components/Sanchez/common/NotFound.jsx'
+import Messages from './pages/Sanchez/Messages.jsx'
+import Landing from './pages/DelaCruz/Landing.jsx'        
+import Dashboard from './pages/DelaCruz/Dashboard.jsx'    
 
 function App() {
-  const [hash, setHash] = useState(window.location.hash);
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />   
 
-  useEffect(() => {
-    function handleHashChange() {
-      setHash(window.location.hash);
-    }
-
-    window.addEventListener("hashchange", handleHashChange);
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-    };
-  }, []);
-
-  const route = hash === "" || hash === "#/" ? "#/landing" : hash;
-
-  if (route === "#/landing") {
-    return <LandingPage />;
-  }
-
-  return <Layout hash={route}>{pickPage(route)}</Layout>;
+      <Route element={<Layout />}>
+        <Route path="/home" element={<Dashboard />} />         
+        <Route path="/messages" element={<Messages />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
 }
 
-export default App;
+export default App
