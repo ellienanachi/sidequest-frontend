@@ -9,3 +9,56 @@ body {
   background: #f5f0e6;
   color: #1e3b2f;
 }
+
+/* DelaCruz css */
+:root { /* Chad and Hynes mga premade stuff ni nako so we can use it on our stuff without manually doing haschodes again and again for color and font) */
+  --forest: #1e3b2f;
+  --sage:   #7f8c6a;
+  --cream:  #f5f0e6;
+  --tan:    #c8b48a;
+  --sand:   #e6dcc3;
+  --serif: 'Bitter', Georgia, serif;
+  --sans:  'Figtree', system-ui, sans-serif
+}
+
+* { 
+  box-sizing: border-box; 
+}
+
+body {
+  margin: 0; background: var(--cream); color: var(--forest); font-family: var(--sans); 
+}
+
+h1, h2, h3, h4 { 
+  font-family: var(--serif); margin: 0; 
+}
+
+p { 
+  margin: 0; 
+}
+
+button { 
+  font: inherit; cursor: pointer; 
+}
+
+.pill { 
+  border: 1.5px solid var(--forest); 
+  background: transparent; color: var(--forest);
+  border-radius: 99px; 
+  padding: 4px 14px; 
+  font-size: 12px; 
+}
+
+.pill.on { 
+  background: var(--forest); 
+  color: var(--cream); 
+}
+
+.btn { 
+  width: 100%; border: 0; 
+  border-radius: 10px; 
+  padding: 10px 14px;
+  background: var(--forest); 
+  color: var(--cream); 
+  font-size: 13px; 
+}

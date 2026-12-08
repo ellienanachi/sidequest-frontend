@@ -3,8 +3,12 @@ import Layout from "./components/Sanchez/common/Layout.jsx";
 import NotFound from "./components/Sanchez/common/NotFound.jsx";
 import Messages from "./pages/Sanchez/Messages.jsx";
 
+//DelaCruz Pages
+import Home from "./pages/DelaCruz/Home.jsx";
+
 function pickPage(route) {
   if (route === "#/messages") return <Messages />;
+  else if (route === "#/home") return <Home />
 
   return <NotFound />;
 }
