@@ -1,4 +1,4 @@
-import { MapPin, Clock, BankNote } from 'lucide-react'
+import { MapPin, Clock, Banknote } from 'lucide-react'
 
 export default function QuestRow({title, desc, location, due, reward}){
     return(
@@ -10,7 +10,7 @@ export default function QuestRow({title, desc, location, due, reward}){
                 <p className = "meta">
                     <span><MapPin size = {12}/>{location}</span>
                     <span><Clock size = {12}/>{due}</span>
-                    <span><BankNote size = {12}/>{reward}</span>
+                    <span><Banknote size = {12}/>{reward}</span>
                 </p>
             </div>
         </article>

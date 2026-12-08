@@ -108,7 +108,8 @@ button {
   padding: 14px; 
   text-align: center; 
   font: inherit;
-  background: var(--sage); color: var(--cream); box-shadow: 0 4px 0 var(--tan); 
+  background: var(--sage); color: var(--cream); 
+  box-shadow: 0 4px 0 var(--tan); 
 }
 
 .login input::placeholder { 
@@ -157,3 +158,37 @@ button {
   font-size: 12px; 
   color: var(--forest); 
 }
+
+/*DASHBOARD*/
+.dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+.right { display: flex; flex-direction: column; gap: 12px; min-height: calc(100vh - 32px); }
+.right .bottom { margin-top: auto; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.points { text-align: center; font-size: 18px; }
+@media (max-width: 1000px) { .dashboard { grid-template-columns: 1fr; } }
+
+.hello { font-size: 28px; margin-top: 18px; }
+.username { font: 700 68px/0.95 var(--serif); color: var(--sage); }
+.sub { font-size: 12px; margin: 2px 0 14px; }
+.panel { background: var(--sage); border-radius: 14px; padding: 18px; }
+.panel h2 { font-size: 20px; }
+.pills { display: flex; gap: 8px; margin: 10px 0 14px; }
+
+.row { display: flex; gap: 16px; background: var(--cream); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+.thumb { width: 62px; height: 62px; border-radius: 10px; background: var(--forest); flex: none; }
+.row h4 { font-size: 15px; }
+.desc { font-size: 11px; margin: 2px 0 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; }
+.meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+.right { display: grid; gap: 12px; align-content: start; }
+.right h3 { font-size: 15px; margin-top: 6px; }
+.rank { border: 1.5px solid var(--forest); border-radius: 14px; padding: 20px 16px; text-align: center; display: grid; gap: 6px; }
+.badge { width: 72px; height: 72px; border-radius: 50%; background: var(--forest); color: var(--tan);
+         display: grid; place-items: center; margin: 0 auto 4px; }
+.small { font-size: 11px; opacity: .8; }
+.points { font: 600 13px var(--serif); text-align: left; margin-top: 8px; }
+.bar { height: 10px; border-radius: 99px; background: var(--sand); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--forest); }
+.await { background: var(--sand); border-radius: 8px; padding: 9px 12px; font: 600 11px var(--sans); }
+@media (max-width: 1000px) { .app { grid-template-columns: 1fr; } }

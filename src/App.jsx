@@ -4,12 +4,12 @@ import NotFound from "./components/Sanchez/common/NotFound.jsx";
 import Messages from "./pages/Sanchez/Messages.jsx";
 
 //DelaCruz Pages
-import Home from "./pages/DelaCruz/Home.jsx";
+import DashBoard from "./pages/DelaCruz/DashBoard.jsx";
 import LandingPage from "./pages/DelaCruz/LandingPage.jsx"
 
 function pickPage(route) {
   if (route === "#/messages") return <Messages />;
-  else if (route === "#/home") return <Home />
+  else if (route === "#/home") return <DashBoard />
 
   return <NotFound />;
 }
