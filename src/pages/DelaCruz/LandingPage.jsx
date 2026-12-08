@@ -1,5 +1,8 @@
 import side from '../../assets/LightBulb.png'
 
+import AuthPanel from '../../components/Daugdaug/auth/AuthPanel.jsx'
+
+
 const INPUT =
   'h-14 w-full rounded-[8px] bg-[#7f8c6a] px-4 text-center text-lg text-[#f5f0e6] shadow-[0_6px_0_#c8b48a] outline-none placeholder:text-[#f5f0e6]'
 
@@ -17,20 +20,13 @@ export default function LandingPage() {
       />
 
       <div className="relative z-10 flex w-full max-w-sm flex-col items-center gap-8">
+        
         <h1 className="font-display text-6xl tracking-wide whitespace-nowrap text-[#1e3b2f] [text-shadow:4px_4px_0_#c8b48a] sm:text-7xl">
           SIDE QUEST
         </h1>
-        <form className="flex w-full flex-col gap-5">
-          <input type="email" placeholder="Enter your CIT-U email" className={INPUT} />
-          <input type="password" placeholder="Enter your password" className={INPUT} />
-          <button
-            type="button"
-            className="h-12 w-full rounded-[8px] bg-[#1e3b2f] text-lg text-[#f5f0e6] shadow-[0_6px_0_#c8b48a] hover:bg-[#2c5143]"
-          >
-            That’s me
-          </button>
-        </form>
+        <AuthPanel />
       </div>
+    </main>
     </main>
   )
 }
