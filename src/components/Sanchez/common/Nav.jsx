@@ -47,6 +47,7 @@ const SECTIONS = [
 ]
 
 function NavLink({ href, label, Icon, isCurrent }) {
+
   return (
     <a
       href={href}
@@ -94,7 +95,7 @@ function Nav({ hash }) {
           Icon={CircleUser}
           isCurrent={hash.startsWith('#/profile')}
         />
-        <NavLink href="#/logout" label="Log Out" Icon={DoorOpen} isCurrent={false} />
+        <NavLink href="#/landing" label="Log Out" Icon={DoorOpen} isCurrent={false} />
       </div>
     </nav>
   )
