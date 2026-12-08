@@ -1,0 +1,2 @@
+export const DARK = 'rounded-full bg-[#1e3b2f] px-4 py-1 text-base text-[#f5f0e6] hover:bg-[#2c5143] disabled:opacity-50'
+export const OUTLINE = 'rounded-full border-2 border-[#1e3b2f] px-4 py-0.5 text-base hover:bg-[#ddd6c3] disabled:opacity-50'
