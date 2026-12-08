@@ -1,4 +1,4 @@
-import { SAMPLE_POSTED, SAMPLE_QUESTS } from './quests.js'
+import { SAMPLE_POSTED, SAMPLE_QUESTS } from '../quests.js'
 
 const quest = (id) => [...SAMPLE_POSTED, ...SAMPLE_QUESTS].find((q) => q.id === id)
 

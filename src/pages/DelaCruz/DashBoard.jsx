@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Expand, Info, MapPin } from 'lucide-react'
-import { SAMPLE_POSTED, SAMPLE_QUESTS, SAMPLE_RANK } from '../../data/quests.js'
+import { SAMPLE_POSTED, SAMPLE_QUESTS, SAMPLE_RANK } from '../../data/DelaCruz/quests.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import RankProgress from '../../components/Sanchez/profile/RankProgress.jsx'
 import QuestRow from '../../components/DelaCruz/dashboard/QuestRow.jsx'
