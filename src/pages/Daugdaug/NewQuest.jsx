@@ -1,8 +1,10 @@
 // New Quest page: /new-quest posts a quest, /new-quest?edit=7 edits quest 7.
-import { useState } from 'react'
+// A new quest waits for an admin (PENDING) before it shows on the Quest Board.
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { getMe, saveUser } from '../../currentUser.js'
-import usePostQuest from '../../hooks/Daugdaug/usePostQuest.js'
+import { getJson, postJson, putJson } from '../../utils/api.js'
+import { getCategories } from '../../utils/lookups.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import QuestDetailsForm from '../../components/Daugdaug/newquest/QuestDetailsForm.jsx'
 import RewardPanel from '../../components/Daugdaug/newquest/RewardPanel.jsx'
@@ -37,9 +39,53 @@ function NewQuest() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const editId = searchParams.get('edit') ? Number(searchParams.get('edit')) : null
-  const { categories, quest, loading, error, submit } = usePostQuest(editId)
+  const [result, setResult] = useState({ editId: undefined, categories: [], quest: null, error: '' })
 
-  const [form, setForm] = useState(null) // null for now
+  useEffect(() => {
+    let ignore = false
+
+    async function loadForm() {
+      try {
+        const [categories, quest] = await Promise.all([
+          getCategories(),
+          editId ? getJson('/quests/' + editId) : null,
+        ])
+        if (!ignore) setResult({ editId, categories, quest, error: '' })
+      } catch (err) {
+        if (!ignore) setResult({ editId, categories: [], quest: null, error: err.message })
+      }
+    }
+
+    loadForm()
+    return () => {
+      ignore = true
+    }
+  }, [editId])
+
+  const { categories, quest, error } = result
+  const loading = result.editId !== editId
+
+  async function submit(values) {
+    const body = {
+      categoryId: Number(values.categoryId),
+      title: values.title.trim(),
+      description: values.description.trim(),
+      reward: Number(values.reward),
+      location: values.location.trim(),
+      deadline: values.deadline + ':00',
+    }
+    const photo = values.photoUrl.trim()
+
+    if (editId) {
+      // imageUrls null keeps the photos it has; a list replaces them.
+      return putJson('/quests/' + editId, { ...body, imageUrls: photo ? [photo] : null })
+    }
+    const created = await postJson('/quests', body)
+    if (photo) await postJson('/quests/' + created.id + '/photos', { urls: [photo] })
+    return created
+  }
+
+  const [form, setForm] = useState(null) // null = not touched yet
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
 

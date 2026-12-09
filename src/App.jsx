@@ -5,7 +5,7 @@ import Messages from './pages/Sanchez/Messages.jsx'
 import Notifications from './pages/Daugdaug/Notifcations.jsx'
 import Settings from './pages/Daugdaug/Settings.jsx'
 import NewQuest from './pages/Daugdaug/NewQuest.jsx'
-import Users from './components/Daugdaug/admin/Users.jsx'
+import Users from './pages/Daugdaug/Users.jsx'
 
 function App() {
   return (
