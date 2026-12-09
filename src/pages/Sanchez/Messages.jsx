@@ -1,5 +1,7 @@
 // Messages page: the only part of this page that fetches. Uses the /api/messages endpoints and POST /api/reports.
+// /messages?quest=9 opens the chat about quest 9 straight away (the Message buttons on My Quests and the quest page).
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { CURRENT_USER_ID } from '../../currentUser.js'
 import { getJson, postJson } from '../../utils/api.js'
 import ConversationList from '../../components/Sanchez/messages/ConversationList.jsx'
@@ -10,9 +12,12 @@ function Messages() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const [openQuestId, setOpenQuestId] = useState(null)
+  const [searchParams] = useSearchParams()
+  const startQuestId = searchParams.get('quest') ? Number(searchParams.get('quest')) : null
+
+  const [openQuestId, setOpenQuestId] = useState(startQuestId)
   const [messages, setMessages] = useState([])
-  const [chatLoading, setChatLoading] = useState(false)
+  const [chatLoading, setChatLoading] = useState(startQuestId !== null)
   const [chatError, setChatError] = useState('')
 
   // 1. Load the conversation list once, when the page first shows.
