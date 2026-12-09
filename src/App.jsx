@@ -1,3 +1,4 @@
+import AdminQuestApproval from './pages/Sanchez/AdminQuestApproval.jsx'
 import AdminReports from './pages/Sanchez/AdminReports.jsx'
 import Profile from './pages/Sanchez/Profile.jsx'
 import { Navigate, Routes, Route } from "react-router";
@@ -14,6 +15,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/profile/:userId" element={<Profile />} />
         <Route path="/admin/reports" element={<AdminReports />} />
+        <Route path="/admin/quests" element={<AdminQuestApproval />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
