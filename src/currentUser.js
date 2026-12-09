@@ -1,16 +1,5 @@
 const STORAGE_KEY = "sidequest-user";
 
-const STAND_IN = {
-  id: 1,
-  email: "juan.delacruz@cit.edu",
-  fullName: "Juan Dela Cruz",
-  role: "STUDENT",
-  status: "ACTIVE",
-  tier: "Squire",
-  energy: 10,
-  preferredLocation: "CCS Building",
-};
-
 function readSaved() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -19,11 +8,13 @@ function readSaved() {
   }
 }
 
+// The account saved at login, or null when nobody is logged in.
+// Layout sends logged-out visitors back to the landing page.
 export function getMe() {
-  return readSaved() || STAND_IN;
+  return readSaved();
 }
 
-export const CURRENT_USER_ID = getMe().id;
+export const CURRENT_USER_ID = getMe() ? getMe().id : null;
 export const ADMIN_ID = 7; // SideQuest Admin
 
 export function logIn(user) {
