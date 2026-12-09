@@ -12,8 +12,12 @@ function Messages() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  // /messages?quest=9 gives quest = '9'. Plain /messages has no quest: no chat open yet.
   const [searchParams] = useSearchParams()
-  const startQuestId = searchParams.get('quest') ? Number(searchParams.get('quest')) : null
+  let startQuestId = null
+  if (searchParams.get('quest')) {
+    startQuestId = Number(searchParams.get('quest'))
+  }
 
   const [openQuestId, setOpenQuestId] = useState(startQuestId)
   const [messages, setMessages] = useState([])
@@ -42,7 +46,9 @@ function Messages() {
 
   // 2. Load the open chat every time openQuestId changes.
   useEffect(() => {
-    if (openQuestId === null) return
+    if (openQuestId === null) {
+      return
+    }
     let ignore = false
 
     async function loadChat() {
@@ -54,15 +60,10 @@ function Messages() {
 
         // Opening the chat marks the other person's messages as read.
         await postJson('/messages/read', { questId: openQuestId, userId: CURRENT_USER_ID })
-        if (!ignore) {
-          setConversations((current) =>
-            current.map((conversation) =>
-              conversation.questId === openQuestId
-                ? { ...conversation, unreadCount: 0 }
-                : conversation
-            )
-          )
-        }
+
+        // Load the chat list again, so this chat's unread number goes away.
+        const list = await getJson('/messages/conversations?userId=' + CURRENT_USER_ID)
+        if (!ignore) setConversations(list)
       } catch (err) {
         if (!ignore) setChatError(err.message)
       }
@@ -76,7 +77,9 @@ function Messages() {
   }, [openQuestId])
 
   function handleOpen(questId) {
-    if (questId === openQuestId) return
+    if (questId === openQuestId) {
+      return
+    }
     setOpenQuestId(questId)
     setMessages([])
     setChatError('')
@@ -87,7 +90,7 @@ function Messages() {
     const message = await postJson('/messages', {
       questId: openQuestId,
       senderId: CURRENT_USER_ID,
-      body,
+      body: body,
     })
     setMessages([...messages, message])
     setConversations(
@@ -106,9 +109,18 @@ function Messages() {
   async function handleReport(targetType, reason) {
     // What the report is about: the person, the quest, or this job (the acceptance) for a dispute.
     let targetId = openConversation.otherUserId
-    if (targetType === 'QUEST') targetId = openQuestId
-    if (targetType === 'ACCEPTANCE') targetId = openConversation.acceptanceId
-    await postJson('/reports', { reporterId: CURRENT_USER_ID, targetType, targetId, reason })
+    if (targetType === 'QUEST') {
+      targetId = openQuestId
+    }
+    if (targetType === 'ACCEPTANCE') {
+      targetId = openConversation.acceptanceId
+    }
+    await postJson('/reports', {
+      reporterId: CURRENT_USER_ID,
+      targetType: targetType,
+      targetId: targetId,
+      reason: reason,
+    })
   }
 
   return (

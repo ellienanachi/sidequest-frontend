@@ -1,14 +1,16 @@
 import Avatar from '../common/Avatar.jsx'
 
 function ConversationItem({ conversation, isOpen, onOpen }) {
-
+  // When the last message was sent: the time if it was today, otherwise the date.
   let when = ''
   if (conversation.lastSentAt) {
     const sent = new Date(conversation.lastSentAt)
     const isToday = sent.toDateString() === new Date().toDateString()
-    when = isToday
-      ? sent.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-      : sent.toLocaleDateString([], { month: 'short', day: 'numeric' })
+    if (isToday) {
+      when = sent.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    } else {
+      when = sent.toLocaleDateString([], { month: 'short', day: 'numeric' })
+    }
   }
 
   return (

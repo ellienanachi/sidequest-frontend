@@ -5,18 +5,29 @@ import { Filter, Search } from 'lucide-react'
 function SearchBar({ value, onChange, onSubmit, onFilterClick, filterActive, placeholder = 'Look something up!' }) {
   const [ownText, setOwnText] = useState('')
   const navigate = useNavigate()
-  // ?? means "if value is null or undefined, use ownText instead".
-  const text = value ?? ownText
+  // A page can control the text itself (value + onChange), like the Quest Board does.
+  // Otherwise the search bar keeps its own text.
+  let text = ownText
+  if (value !== undefined) {
+    text = value
+  }
 
   function handleChange(e) {
-    if (onChange) onChange(e.target.value)
-    else setOwnText(e.target.value)
+    if (onChange) {
+      onChange(e.target.value)
+    } else {
+      setOwnText(e.target.value)
+    }
   }
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (onSubmit) onSubmit(text)
-    else navigate('/quests?q=' + encodeURIComponent(text.trim()))
+    if (onSubmit) {
+      onSubmit(text)
+    } else {
+      // Anywhere else, searching opens the Quest Board with the words in the address.
+      navigate('/quests?q=' + encodeURIComponent(text.trim()))
+    }
   }
 
   return (

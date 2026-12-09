@@ -1,19 +1,17 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { Search } from 'lucide-react'
 import ConversationItem from './ConversationItem.jsx'
 
 function ConversationList({ conversations, openQuestId, onOpen }) {
   const [search, setSearch] = useState('')
 
-
-  const shown = useMemo(() => {
-    const query = search.trim().toLowerCase()
-    return conversations.filter(
-      (conversation) =>
-        conversation.otherUserName.toLowerCase().includes(query) ||
-        conversation.questTitle.toLowerCase().includes(query)
-    )
-  }, [conversations, search])
+  // Only the chats whose name or quest title has the search text (small and capital letters match).
+  const query = search.trim().toLowerCase()
+  const shown = conversations.filter(
+    (conversation) =>
+      conversation.otherUserName.toLowerCase().includes(query) ||
+      conversation.questTitle.toLowerCase().includes(query)
+  )
 
   return (
     <div className="flex flex-col gap-3.5">

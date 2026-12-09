@@ -10,13 +10,16 @@ function MessageInput({ onSend }) {
   async function handleSubmit(e) {
     e.preventDefault();
     const body = text.trim();
-    if (!body) return;
+    if (!body) {
+      return;
+    }
 
     try {
       await onSend(body);
       setText("");
       setError("");
-      if (inputRef.current) inputRef.current.focus();
+      // Put the cursor back in the box for the next message (Lab 6 Step 6).
+      inputRef.current.focus();
     } catch (err) {
       setError(err.message);
     }
