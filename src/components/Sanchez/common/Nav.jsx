@@ -1,91 +1,129 @@
+import { useEffect, useState } from 'react'
 import {
   Bell,
-  Bookmark,
   ChevronRight,
   CircleUser,
   ClipboardCheck,
   DoorOpen,
   Flag,
-  IdCard,
   Laugh,
   Menu,
   Plus,
   Settings,
   Target,
   Users,
-} from "lucide-react";
-import { Link, NavLink } from "react-router";
-import { logOut } from "../../../currentUser.js";
+} from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router'
+import { getMe, logOut } from '../../../currentUser.js'
+import { getJson } from '../../../utils/api.js'
 
-const SECTIONS = [
+// The links a student sees.
+const STUDENT_SECTIONS = [
   {
-    title: "General",
+    title: 'General',
     links: [
-      { to: "/home", label: "Home", Icon: Menu },
-      { to: "/quests", label: "Quests", Icon: Target },
-      { to: "/my-quests", label: "My Quests", Icon: Target },
-      { to: "/new-quest", label: "New Quest", Icon: Plus },
-      { to: "/saved", label: "Saved Quests", Icon: Bookmark },
+      { to: '/home', label: 'Home', Icon: Menu },
+      { to: '/quests', label: 'Quests', Icon: Target },
+      { to: '/my-quests', label: 'My Quests', Icon: Target },
+      { to: '/new-quest', label: 'New Quest', Icon: Plus },
     ],
   },
   {
-    title: "Communication",
-    links: [{ to: "/messages", label: "Messages", Icon: Laugh }],
+    title: 'Communication',
+    links: [{ to: '/messages', label: 'Messages', Icon: Laugh }],
   },
   {
-    title: "System",
+    title: 'System',
     links: [
-      { to: "/settings", label: "Settings", Icon: Settings },
-      { to: "/notifications", label: "Notifications", Icon: Bell },
+      { to: '/settings', label: 'Settings', Icon: Settings },
+      { to: '/notifications', label: 'Notifications', Icon: Bell },
     ],
   },
-  {
-    title: "Admin",
-    links: [
-      { to: "/admin/reports", label: "Reports", Icon: Flag },
-      { to: "/admin/quests", label: "Quest approval", Icon: ClipboardCheck },
-      { to: "/admin/users", label: "Users", Icon: Users },
-      { to: "/admin/verifications", label: "ID checks", Icon: IdCard },
-    ],
-  },
-];
+]
 
-// One sidebar link. NavLink knows if its path is the page you're on (isActive),
-// and calls both functions below with { isActive }.
-function SideLink({ to, label, Icon }) {
+// The links an admin sees. Admins only moderate, so they get nothing else.
+const ADMIN_SECTIONS = [
+  {
+    title: 'Admin',
+    links: [
+      { to: '/admin/reports', label: 'Reports', Icon: Flag },
+      { to: '/admin/quests', label: 'Quest approval', Icon: ClipboardCheck },
+      { to: '/admin/users', label: 'Users', Icon: Users },
+    ],
+  },
+]
+
+const LINK = 'flex w-full items-center gap-3 py-1.5 text-xl'
+
+// One sidebar link. NavLink knows if its path is the page you're on (isActive).
+// badge is the number drawn next to the label (0 draws nothing).
+function SideLink({ to, label, Icon, badge }) {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
-        isActive
-          ? "flex items-center gap-3 py-1.5 text-xl text-[#c8b48a]"
-          : "flex items-center gap-3 py-1.5 text-xl text-[#f5f0e6] hover:text-[#c8b48a]"
+        isActive ? LINK + ' text-[#c8b48a]' : LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'
       }
     >
       {({ isActive }) => (
         <>
-          <ChevronRight size={20} className={isActive ? "" : "invisible"} />
+          <ChevronRight size={20} className={isActive ? '' : 'invisible'} />
           <Icon size={24} />
-          {label}
+          <span className="flex-1">{label}</span>
+          {badge > 0 && (
+            <span className="grid min-w-6 place-items-center rounded-full bg-[#c8b48a] px-1.5 text-[15px] text-[#1e3b2f]">
+              {badge}
+            </span>
+          )}
         </>
       )}
     </NavLink>
-  );
+  )
 }
 
 function Nav() {
+  const me = getMe()
+  const isAdmin = me.role === 'ADMIN'
+  const { pathname } = useLocation()
+  const [unread, setUnread] = useState(0)
+
+  // Count the unread notifications again every time the page changes.
+  //   GET /api/notifications/user/{me}/unread-count  ->  {"count": 2}
+  useEffect(() => {
+    if (isAdmin) return
+    let ignore = false
+
+    async function loadUnread() {
+      try {
+        const data = await getJson('/notifications/user/' + me.id + '/unread-count')
+        if (!ignore) setUnread(data.count)
+      } catch {
+        // No badge if it can't load. The Notifications page shows the error.
+      }
+    }
+
+    loadUnread()
+    return () => {
+      ignore = true
+    }
+  }, [pathname, isAdmin, me.id])
+
+  let sections = STUDENT_SECTIONS
+  let homePage = '/home'
+  if (isAdmin) {
+    sections = ADMIN_SECTIONS
+    homePage = '/admin/quests'
+  }
+
   return (
     <nav className="sticky top-9 flex h-[calc(100vh-72px)] w-[269px] shrink-0 flex-col overflow-y-auto rounded-[17px] bg-[#1e3b2f] px-6 py-6">
-      <Link
-        to="/messages"
-        className="font-display text-[32px] leading-10 text-[#f5f0e6]"
-      >
+      <Link to={homePage} className="font-display text-[32px] leading-10 text-[#f5f0e6]">
         SIDE
         <br />
         QUEST
       </Link>
 
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <div key={section.title} className="mt-6">
           <p className="mb-1 text-base text-[#7f8c6a]">{section.title}</p>
           {section.links.map((link) => (
@@ -94,25 +132,22 @@ function Nav() {
               to={link.to}
               label={link.label}
               Icon={link.Icon}
+              badge={link.to === '/notifications' ? unread : 0}
             />
           ))}
         </div>
       ))}
 
       <div className="mt-auto pt-6">
-        <SideLink to="/profile" label="Profile" Icon={CircleUser} />
-        <button
-          type="button"
-          onClick={logOut}
-          className="flex w-full items-center gap-3 py-1.5 text-xl text-[#f5f0e6] hover:text-[#c8b48a]"
-        >
+        <SideLink to="/profile" label="Profile" Icon={CircleUser} badge={0} />
+        <button type="button" onClick={logOut} className={LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'}>
           <ChevronRight size={20} className="invisible" />
           <DoorOpen size={24} />
           Log Out
         </button>
       </div>
     </nav>
-  );
+  )
 }
 
-export default Nav;
+export default Nav
