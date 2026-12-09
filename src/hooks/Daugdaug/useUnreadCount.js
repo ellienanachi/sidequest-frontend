@@ -1,33 +1,50 @@
 // useUnreadCount: the number on the sidebar's Notifications link.
-// For now it counts the sample notifications. Settings can switch the badge off.
+
 import { useEffect, useState } from 'react'
-import { SAMPLE_NOTIFICATIONS } from '../../data/Daugdaug/notifications.js'
+import { useLocation } from 'react-router'
+import { CURRENT_USER_ID } from '../../currentUser.js'
+import { getJson } from '../../utils/api.js'
 import { loadSettings } from '../../utils/Daugdaug/settings.js'
 
-function countUnread() {
-  return loadSettings().questNotifications ? SAMPLE_NOTIFICATIONS.filter((n) => !n.read).length : 0
-}
-
 function useUnreadCount() {
-  const [count, setCount] = useState(countUnread)
+  const [count, setCount] = useState(0)
+  const [checks, setChecks] = useState(0) // +1 counts again
+  const { pathname } = useLocation()
 
   useEffect(() => {
-    // "Mark all as read" says sidequest-notifications. The samples can't really change,
-    function allRead() {
-      setCount(0)
-    }
     function countAgain() {
-      setCount(countUnread())
+      setChecks((n) => n + 1)
     }
-    window.addEventListener('sidequest-notifications', allRead)
+    window.addEventListener('sidequest-notifications', countAgain)
     window.addEventListener('sidequest-settings', countAgain)
     return () => {
-      window.removeEventListener('sidequest-notifications', allRead)
+      window.removeEventListener('sidequest-notifications', countAgain)
       window.removeEventListener('sidequest-settings', countAgain)
     }
   }, [])
 
+  useEffect(() => {
+    let ignore = false
+
+    async function loadCount() {
+      try {
+        // Quest notifications switched off in Settings: no badge.
+        const data = loadSettings().questNotifications
+          ? await getJson('/notifications/user/' + CURRENT_USER_ID + '/unread-count')
+          : { count: 0 }
+        if (!ignore) setCount(data.count)
+      } catch {
+        // No badge if it can't load; the Notifications page shows the error.
+      }
+    }
+
+    loadCount()
+    return () => {
+      ignore = true
+    }
+  }, [pathname, checks])
+
   return count
 }
 
-export default useUnreadCount
+export default useUnreadCount;
