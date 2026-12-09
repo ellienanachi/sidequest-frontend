@@ -1,5 +1,0 @@
-export const SAMPLE_ADMIN_QUESTS = [
-  { id: 8, title: 'Answer my online quiz for me', description: 'I have a graded online quiz in Physics tonight. Answer it for me and send me the screenshots.', size: 'SMALL', reward: 80, location: 'Online', deadline: '2026-12-09T17:00:00', categoryName: 'Tutoring', posterId: 4, posterName: 'Bea Cruz', status: 'PENDING', repostedFromId: null, createdAt: '2026-12-08T08:00:00' },
-  { id: 18, title: 'Org shirt pickup', description: 'Pick up 10 org shirts from the SSG office and bring them to the CCS lobby.', size: 'SMALL', reward: 60, location: 'SSG Office', deadline: '2026-12-12T17:00:00', categoryName: 'Errands', posterId: 1, posterName: 'Juan Dela Cruz', status: 'PENDING', repostedFromId: null, createdAt: '2026-12-08T12:00:00' },
-  { id: 14, title: 'Print my thesis draft', description: 'Print and bind 2 copies of my 80-page thesis draft.', size: 'MEDIUM', reward: 120, location: 'CCS Building', deadline: '2026-12-14T17:00:00', categoryName: 'Printing', posterId: 2, posterName: 'Mary Mendoza', status: 'OPEN', repostedFromId: 10, createdAt: '2026-12-07T09:00:00' },
-]
