@@ -1,20 +1,60 @@
-// usePostQuest: what the New Quest page needs, and sending it (sample data for now).
-import { SAMPLE_CATEGORIES, SAMPLE_EDITABLE } from '../../data/Daugdaug/postQuest.js'
+// usePostQuest: what the New Quest page needs, and sending it.
+
+import { useEffect, useState } from 'react'
+import { getJson, postJson, putJson } from '../../utils/api.js'
+import { getCategories } from '../../utils/lookups.js'
 
 function usePostQuest(editId) {
-  const quest = editId ? SAMPLE_EDITABLE.find((q) => q.id === editId) || null : null
+  // editId: undefined = nothing loaded yet. null = a new quest, a number = editing that quest.
+  const [result, setResult] = useState({ editId: undefined, categories: [], quest: null, error: '' })
 
-  // The same shape the backend answers with, so the page can use saved.reward.
+  useEffect(() => {
+    let ignore = false
+
+    async function loadForm() {
+      try {
+        const [categories, quest] = await Promise.all([
+          getCategories(),
+          editId ? getJson('/quests/' + editId) : null,
+        ])
+        if (!ignore) setResult({ editId, categories, quest, error: '' })
+      } catch (err) {
+        if (!ignore) setResult({ editId, categories: [], quest: null, error: err.message })
+      }
+    }
+
+    loadForm()
+    return () => {
+      ignore = true
+    }
+  }, [editId])
+
+  // form: { categoryId, title, description, reward, location, deadline, photoUrl } as typed.
   async function submit(form) {
-    console.log('Quest to send in the database step:', form)
-    return { id: editId || Date.now(), reward: Number(form.reward), status: 'PENDING' }
+    const body = {
+      categoryId: Number(form.categoryId),
+      title: form.title.trim(),
+      description: form.description.trim(),
+      reward: Number(form.reward),
+      location: form.location.trim(),
+      deadline: form.deadline + ':00',
+    }
+    const photo = form.photoUrl.trim()
+
+    if (editId) {
+      // imageUrls null keeps the photos it has; a list replaces them.
+      return putJson('/quests/' + editId, { ...body, imageUrls: photo ? [photo] : null })
+    }
+    const quest = await postJson('/quests', body)
+    if (photo) await postJson('/quests/' + quest.id + '/photos', { urls: [photo] })
+    return quest
   }
 
   return {
-    categories: SAMPLE_CATEGORIES,
-    quest,
-    loading: false,
-    error: editId && !quest ? 'Quest ' + editId + ' not found' : '',
+    categories: result.categories,
+    quest: result.quest,
+    loading: result.editId !== editId,
+    error: result.error,
     submit,
   }
 }
