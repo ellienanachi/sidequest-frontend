@@ -1,21 +1,44 @@
-import { useState } from 'react'
-import { SAMPLE_ADMIN_QUESTS } from '../../data/DelaCruz/adminQuests.js'
+//   GET  /api/admin/quests?status=PENDING      oldest first, with the poster's real name
+//   POST /api/admin/quests/{id}/approve        {"adminId": 7}               PENDING -> OPEN
+//   POST /api/admin/quests/{id}/reject         {"adminId": 7, "reason": ...} PENDING -> REJECTED, energy refunded
+import { useEffect, useState } from 'react'
+import { getJson, postJson } from '../../utils/api.js'
 
 export default function useAdminQuests(status, adminId) {
-  const [quests, setQuests] = useState(SAMPLE_ADMIN_QUESTS)
+  const [result, setResult] = useState({ status: null, quests: [], error: '' })
 
-  function decide(questId, newStatus) {
-    setQuests((current) => current.map((q) => (q.id === questId ? { ...q, status: newStatus } : q)))
+  useEffect(() => {
+    let ignore = false
+
+    async function loadQueue() {
+      try {
+        const quests = await getJson('/admin/quests?status=' + status)
+        if (!ignore) setResult({ status, quests, error: '' })
+      } catch (err) {
+        if (!ignore) setResult({ status, quests: [], error: err.message })
+      }
+    }
+
+    loadQueue()
+    return () => {
+      ignore = true
+    }
+  }, [status])
+
+  // A decided quest leaves this list (it now belongs to another status).
+  function removeQuest(questId) {
+    setResult((old) => ({ ...old, quests: old.quests.filter((q) => q.id !== questId) }))
   }
 
   async function approve(questId) {
-    decide(questId, 'OPEN')
+    await postJson('/admin/quests/' + questId + '/approve', { adminId })
+    removeQuest(questId)
   }
 
-  // The real one sends the reason to the quest giver. Here we only move the quest.
   async function reject(questId, reason) {
-    decide(questId, 'REJECTED')
+    await postJson('/admin/quests/' + questId + '/reject', { adminId, reason })
+    removeQuest(questId)
   }
 
-  return { quests: quests.filter((q) => q.status === status), loading: false, error: '', approve, reject }
+  return { quests: result.quests, loading: result.status !== status, error: result.error, approve, reject }
 }
