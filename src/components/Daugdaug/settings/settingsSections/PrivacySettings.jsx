@@ -1,11 +1,33 @@
+import { useState } from 'react'
 import SettingRow from '../SettingsRow'
 import SectionTitle from '../SectionTitle'
 import SectionToggle from '../SettingsToggle'
 
 const SMALL = 'rounded-full px-4 py-1.5 text-sm disabled:opacity-50'
 
-function PrivacySettings({ draft, onChange }) {
-  return (
+function PrivacySettings({ draft, onChange, onExport, onDelete }) {
+
+    const [confirming, setConfirming] = useState(false)
+    const [busy, setBusy] = useState(false)
+    const [message, setMessage] = useState('')
+
+    async function run(action, doneText){
+        setBusy(true)
+        setMessage('')
+
+        try{
+            await action()
+            setMessage(doneText)
+        }
+        catch(err){
+            setMessage(err.message)
+        }
+
+        setBusy(false)
+        setConfirming(false)
+    }
+
+    return (
         <>
             <SectionTitle>Profile &amp; activity</SectionTitle>
             <SettingRow title="Profile visibility" description="Let others see your profile.">
@@ -20,17 +42,29 @@ function PrivacySettings({ draft, onChange }) {
 
             <SectionTitle>Your data</SectionTitle>
             <SettingRow title="Download your data" description="Get a copy of your Side Quest information.">
-                <button type="button" className={SMALL + ' bg-[#e4e8d4]'}>
+                <button type="button" disabled={busy} onClick={()=>run(onExport, 'Your data was downloaded.')} className={SMALL + ' bg-[#e4e8d4]'}>
                 Request export
                 </button>
             </SettingRow>
             <SettingRow tone="danger" title="Delete account" description="Removes your program and year level from your profile.">
-                <button type="button" className={SMALL + ' border border-[#8a2f2f] bg-[#fbf8f2] text-[#8a2f2f]'}>
-                Delete account
+                {confirming ? (
+                <span className="flex gap-2">
+                    <button type="button" disabled={busy} onClick={() => run(onDelete, 'Your profile details were deleted.')} className={SMALL + ' bg-[#8a2f2f] text-[#fbf8f2]'}>
+                    Yes, delete
+                    </button>
+                    <button type="button" onClick={() => setConfirming(false)} className={SMALL + ' bg-[#fbf8f2]'}>
+                    Keep
+                    </button>
+                </span>
+                ) : (
+                <button type="button" onClick={() => setConfirming(true)} className={SMALL + ' border border-[#8a2f2f] bg-[#fbf8f2] text-[#8a2f2f]'}>
+                    Delete account
                 </button>
+                )}
             </SettingRow>
-        </>
-    )
+            {message && <p className="text-sm">{message}</p>}
+    </>
+  )
 }
 
 export default PrivacySettings
