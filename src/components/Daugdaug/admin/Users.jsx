@@ -1,5 +1,4 @@
 // Users (static): every sample account with the buttons its status allows.
-import { SAMPLE_USERS } from '../../../data/Daugdaug/users.js'
 import FilterPills from '../../../components/Sanchez/admin/FilterPills.jsx'
 import UserRow from '../../../components/Daugdaug/admin/UserRow.jsx'
 
