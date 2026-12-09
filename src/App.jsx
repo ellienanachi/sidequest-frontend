@@ -1,3 +1,4 @@
+import AdminUsers from './pages/Sanchez/AdminUsers.jsx'
 import AdminQuestApproval from "./pages/Sanchez/AdminQuestApproval.jsx";
 import AdminReports from "./pages/Sanchez/AdminReports.jsx";
 import Profile from "./pages/Sanchez/Profile.jsx";
@@ -16,6 +17,7 @@ function App() {
         <Route path="/profile/:userId" element={<Profile />} />
         <Route path="/admin/reports" element={<AdminReports />} />
         <Route path="/admin/quests" element={<AdminQuestApproval />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
