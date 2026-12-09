@@ -15,7 +15,7 @@ const REQUEST_TEXT = {
   cancelled: 'This request was cancelled.',
 }
 
-export default function OwnQuestActions({ quest, waitingRequests, onCancel, onRepost }) {
+function OwnQuestActions({ quest, waitingRequests, onCancel, onRepost }) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -74,7 +74,7 @@ export default function OwnQuestActions({ quest, waitingRequests, onCancel, onRe
   )
 }
 
-function QuestActions({ quest, me, isMine, isSaved, isTaken, myRequest, waitingRequests, onRequest, onToggleSave, onCancel, onRepost }) {
+export default function QuestActions({ quest, me, isMine, isSaved, isTaken, myRequest, waitingRequests, onRequest, onToggleSave, onCancel, onRepost }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
