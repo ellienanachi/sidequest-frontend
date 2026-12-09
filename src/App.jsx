@@ -1,3 +1,4 @@
+import Profile from './pages/Sanchez/Profile.jsx'
 import { Navigate, Routes, Route } from "react-router";
 import Layout from "./components/Sanchez/common/Layout.jsx";
 import NotFound from "./components/Sanchez/common/NotFound.jsx";
@@ -8,6 +9,8 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/messages" element={<Messages />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/profile/:userId" element={<Profile />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
