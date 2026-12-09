@@ -27,6 +27,5 @@ export default function LandingPage() {
         <AuthPanel />
       </div>
     </main>
-    </main>
   )
 }
