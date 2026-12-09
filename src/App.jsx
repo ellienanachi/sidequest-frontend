@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router'
 import Layout from './components/Sanchez/common/Layout.jsx'
 import NotFound from './components/Sanchez/common/NotFound.jsx'
+import AdminOnly from './components/Sanchez/common/AdminOnly.jsx'
 
 // Sanchez (Objective 5)
 import Messages from './pages/Sanchez/Messages.jsx'
@@ -40,9 +41,11 @@ function App() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/:tab" element={<Settings />} />
         <Route path="/notifications" element={<Notifications />} />
-        <Route path="/admin/reports" element={<AdminReports />} />
-        <Route path="/admin/quests" element={<AdminQuestApproval />} />
-        <Route path="/admin/users" element={<AdminUsers />} />
+        <Route element={<AdminOnly />}>
+          <Route path="/admin/reports" element={<AdminReports />} />
+          <Route path="/admin/quests" element={<AdminQuestApproval />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
