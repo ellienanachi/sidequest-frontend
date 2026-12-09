@@ -1,6 +1,6 @@
-import AdminQuestApproval from './pages/Sanchez/AdminQuestApproval.jsx'
-import AdminReports from './pages/Sanchez/AdminReports.jsx'
-import Profile from './pages/Sanchez/Profile.jsx'
+import AdminQuestApproval from "./pages/Sanchez/AdminQuestApproval.jsx";
+import AdminReports from "./pages/Sanchez/AdminReports.jsx";
+import Profile from "./pages/Sanchez/Profile.jsx";
 import { Navigate, Routes, Route } from "react-router";
 import Layout from "./components/Sanchez/common/Layout.jsx";
 import NotFound from "./components/Sanchez/common/NotFound.jsx";
