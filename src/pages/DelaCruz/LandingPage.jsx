@@ -1,6 +1,6 @@
 import side from '../../assets/LightBulb.png'
 
-import AuthPanel from '../../components/Daugdaug/auth/AuthPanel.jsx'
+import AuthPanel from '../../components/Daugdaug/authentication/AuthPanel.jsx'
 
 
 const INPUT =
