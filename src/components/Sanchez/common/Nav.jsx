@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import {
   Bell,
   ChevronRight,
@@ -16,6 +16,7 @@ import {
 import { Link, useLocation } from 'react-router'
 import { getMe, logOut } from '../../../currentUser.js'
 import { getJson } from '../../../utils/api.js'
+import { SettingsContext } from '../../../SettingsContext.js'
 
 // The links a student sees.
 const STUDENT_SECTIONS = [
@@ -89,7 +90,14 @@ function Nav() {
   const me = getMe()
   const isAdmin = me.role === 'ADMIN'
   const { pathname } = useLocation()
+  const { settings } = useContext(SettingsContext)
   const [unread, setUnread] = useState(0)
+
+  // Quest notifications switched off in Settings: no number on the sidebar.
+  let badge = unread
+  if (!settings.questNotifications) {
+    badge = 0
+  }
 
   // Count the unread notifications again every time the page changes.
   //   GET /api/notifications/user/{me}/unread-count  ->  {"count": 2}
@@ -140,7 +148,7 @@ function Nav() {
               to={link.to}
               label={link.label}
               Icon={link.Icon}
-              badge={link.to === '/notifications' ? unread : 0}
+              badge={link.to === '/notifications' ? badge : 0}
               isActive={isOnPage(pathname, link.to)}
             />
           ))}
