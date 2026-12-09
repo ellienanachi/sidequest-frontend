@@ -12,6 +12,7 @@ function AdminReports() {
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   // Load again every time the tab or the filter changes.
   useEffect(() => {
@@ -40,6 +41,7 @@ function AdminReports() {
     setStatus(newStatus)
     setLoading(true)
     setError('')
+    setNotice('')
   }
 
   function handleTypeChange(newType) {
@@ -49,10 +51,23 @@ function AdminReports() {
     setError('')
   }
 
-  // action is 'review', 'resolve' or 'dismiss'. The report moves to another tab, so it leaves this list.
+  // action is 'review', 'resolve' or 'dismiss'.
   async function handleAction(reportId, action) {
     await postJson('/reports/' + reportId + '/' + action, { adminId: ADMIN_ID })
-    setReports(reports.filter((report) => report.id !== reportId))
+
+    if (action === 'review') {
+      // Go to the Under review tab, so the admin sees the report there with Resolve and Dismiss.
+      handleStatusChange('UNDER_REVIEW')
+      setNotice('Report #' + reportId + ' is now under review. Resolve or dismiss it when you are done.')
+    } else {
+      // A resolved or dismissed report leaves this list.
+      setReports(reports.filter((report) => report.id !== reportId))
+      if (action === 'resolve') {
+        setNotice('Report #' + reportId + ' was resolved. Find it in the Resolved tab.')
+      } else {
+        setNotice('Report #' + reportId + ' was dismissed. Find it in the Dismissed tab.')
+      }
+    }
   }
 
   return (
@@ -62,6 +77,7 @@ function AdminReports() {
         <ReportStatusTabs status={status} onChange={handleStatusChange} />
         <ReportTypeFilter targetType={targetType} onChange={handleTypeChange} />
       </div>
+      {notice && <p className="mb-4 rounded-[17px] bg-[#1e3b2f] p-3 text-base text-[#f5f0e6]">{notice}</p>}
       {loading && <p className="text-base text-[#526044]">Loading reports...</p>}
       {error && <p className="text-base text-[#8f2d2d]">{error}</p>}
       {!loading && !error && <ReportList reports={reports} onAction={handleAction} />}

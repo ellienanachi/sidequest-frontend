@@ -1,4 +1,4 @@
-// ReportTargetLink: turns targetType and targetId into a name or link (USER opens Profile).
+// ReportTargetLink: turns targetType and targetId into a link (USER opens Profile, QUEST opens the quest).
 import { Link } from 'react-router'
 
 function ReportTargetLink({ targetType, targetId }) {
@@ -9,7 +9,13 @@ function ReportTargetLink({ targetType, targetId }) {
       </Link>
     )
   }
-  if (targetType === 'QUEST') return <span>Quest #{targetId}</span>
+  if (targetType === 'QUEST') {
+    return (
+      <Link to={'/quests/' + targetId} className="text-[#1e3b2f] underline">
+        Quest #{targetId}
+      </Link>
+    )
+  }
   return <span>a dispute (acceptance #{targetId})</span>
 }
 
