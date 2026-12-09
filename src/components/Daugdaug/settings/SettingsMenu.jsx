@@ -2,7 +2,7 @@
 import { NavLink } from "react-router";
 import { SETTINGS_SECTIONS } from "./SettingsTab";
 
-function SettingsMenu(){
+function SettingsMenu({ search }){
     const text = search.trim().toLowerCase() //not case sensitive when searching
 
     return (

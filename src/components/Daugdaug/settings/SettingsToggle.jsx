@@ -1,5 +1,5 @@
 // Toggle: "On"/"Off" (the round switch)
-function settingsToggle({ checked, onChange, label }) {
+function SettingsToggle({ checked, onChange, label }) {
   return (
     <label className="flex cursor-pointer items-center gap-3 text-sm">
       {checked ? 'On' : 'Off'}
@@ -16,4 +16,4 @@ function settingsToggle({ checked, onChange, label }) {
   )
 }
 
-export default settingsToggle;
+export default SettingsToggle;
