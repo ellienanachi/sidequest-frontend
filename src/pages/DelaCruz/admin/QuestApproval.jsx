@@ -1,6 +1,9 @@
-import { useState } from 'react'
+//   GET  /api/admin/quests?status=PENDING      oldest first, with the poster's real name
+//   POST /api/admin/quests/{id}/approve        {"adminId": 7}                PENDING -> OPEN
+//   POST /api/admin/quests/{id}/reject         {"adminId": 7, "reason": ...} PENDING -> REJECTED, energy refunded
+import { useEffect, useState } from 'react'
 import { CURRENT_USER_ID } from '../../../currentUser.js'
-import useAdminQuests from '../../../hooks/DelaCruz/useAdminQuests.js'
+import { getJson, postJson } from '../../../utils/api.js'
 import FilterPills from '../../../components/Sanchez/admin/FilterPills.jsx'
 import AdminQuestCard from '../../../components/DelaCruz/admin/AdminQuestCard.jsx'
 
@@ -12,7 +15,44 @@ const STATUSES = [
 
 export default function QuestApproval() {
   const [status, setStatus] = useState('PENDING')
-  const { quests, loading, error, approve, reject } = useAdminQuests(status, CURRENT_USER_ID)
+  // Remember which status the list is for, so switching pills shows "Loading" until the new list arrives.
+  const [result, setResult] = useState({ status: null, quests: [], error: '' })
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadQueue() {
+      try {
+        const quests = await getJson('/admin/quests?status=' + status)
+        if (!ignore) setResult({ status, quests, error: '' })
+      } catch (err) {
+        if (!ignore) setResult({ status, quests: [], error: err.message })
+      }
+    }
+
+    loadQueue()
+    return () => {
+      ignore = true
+    }
+  }, [status])
+
+  // A decided quest leaves this list (it now belongs to another status).
+  function removeQuest(questId) {
+    setResult((old) => ({ ...old, quests: old.quests.filter((q) => q.id !== questId) }))
+  }
+
+  async function approve(questId) {
+    await postJson('/admin/quests/' + questId + '/approve', { adminId: CURRENT_USER_ID })
+    removeQuest(questId)
+  }
+
+  async function reject(questId, reason) {
+    await postJson('/admin/quests/' + questId + '/reject', { adminId: CURRENT_USER_ID, reason })
+    removeQuest(questId)
+  }
+
+  const { quests, error } = result
+  const loading = result.status !== status
 
   return (
     <div className="flex flex-col gap-4">

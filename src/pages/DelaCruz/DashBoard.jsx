@@ -1,10 +1,11 @@
-import { useState } from 'react'
+//   GET /api/quests?posterId={you}   your own quests, for Awaiting Approval (loaded right here)
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Expand, Info, MapPin } from 'lucide-react'
 import { CURRENT_USER_ID, getMe } from '../../currentUser.js'
+import { getJson } from '../../utils/api.js'
 import { firstName } from '../../utils/format.js'
 import useOpenQuests from '../../hooks/DelaCruz/useOpenQuests.js'
-import useMyPostedQuests from '../../hooks/DelaCruz/useMyPostedQuests.js'
 import useProfile from '../../hooks/Sanchez/useProfile.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import RankProgress from '../../components/Sanchez/profile/RankProgress.jsx'
@@ -20,10 +21,28 @@ const DARK_BUTTON =
 export default function Dashboard() {
   const me = getMe()
   const { quests, loading, error } = useOpenQuests()
-  const { quests: posted } = useMyPostedQuests(CURRENT_USER_ID)
   const { profile } = useProfile(CURRENT_USER_ID)
+  const [posted, setPosted] = useState([]) // the quests you posted, any status
 
-  const [location, setLocation] = useState(me.preferredLocation || '')
+  useEffect(() => {
+    let ignore = false
+
+    async function loadPosted() {
+      try {
+        const data = await getJson('/quests?posterId=' + CURRENT_USER_ID)
+        if (!ignore) setPosted(data)
+      } catch {
+        // Awaiting Approval just stays empty; the quests above show their own error.
+      }
+    }
+
+    loadPosted()
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  const [location, setLocation] = useState(me.preferredLocation || '') // '' = anywhere
 
   // Other people's open quests at the chosen place ('' means anywhere), at most three.
   const others = quests.filter((quest) => quest.posterId !== me.id)
