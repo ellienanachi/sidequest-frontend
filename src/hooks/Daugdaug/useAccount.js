@@ -1,17 +1,45 @@
-// useAccount: your own profile row and the account buttons on the Settings page (sample for now).
-import { useState } from 'react'
-import { SAMPLE_ACCOUNT } from '../../data/Daugdaug/notifications.js'
+// useAccount: your own profile row and the account buttons on the Settings page.
+import { useEffect, useState } from 'react'
+import { deleteJson, getJson, putJson } from '../../utils/api.js'
 
-function useAccount() {
-  const [profile, setProfile] = useState(SAMPLE_ACCOUNT)
+function useAccount(userId) {
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadAccount() {
+      try {
+        const data = await getJson('/profiles/' + userId)
+        if (!ignore) setProfile(data)
+      } catch (err) {
+        if (!ignore) setError(err.message)
+      }
+      if (!ignore) setLoading(false)
+    }
+
+    loadAccount()
+    return () => {
+      ignore = true
+    }
+  }, [userId])
 
   async function saveDetails(details) {
-    setProfile({ ...profile, ...details })
+    const saved = await putJson('/profiles/' + userId, details)
+    setProfile(saved)
   }
 
-  // Downloads what we have as a JSON file
   async function exportData() {
-    const file = new Blob([JSON.stringify({ account: profile }, null, 2)], { type: 'application/json' })
+    const [account, publicProfile, history] = await Promise.all([
+      getJson('/profiles/' + userId),
+      getJson('/profiles/' + userId + '/public'),
+      getJson('/profiles/' + userId + '/quest-history'),
+    ])
+    const file = new Blob([JSON.stringify({ account, publicProfile, history }, null, 2)], {
+      type: 'application/json',
+    })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(file)
     link.download = 'sidequest-data.json'
@@ -20,10 +48,11 @@ function useAccount() {
   }
 
   async function deleteProfile() {
+    await deleteJson('/profiles/' + userId)
     setProfile(null)
   }
 
-  return { profile, loading: false, error: '', saveDetails, exportData, deleteProfile }
+  return { profile, loading, error, saveDetails, exportData, deleteProfile }
 }
 
 export default useAccount;
