@@ -8,11 +8,11 @@ import { deleteJson, getJson, putJson } from '../../utils/api.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import SettingsMenu from '../../components/Daugdaug/settings/SettingsMenu.jsx'
 import SettingsPanel from '../../components/Daugdaug/settings/SettingsPanel.jsx'
-import AccountSettings from '../../components/Daugdaug/settings/AccountSettings.jsx'
-import PreferenceSettings from '../../components/Daugdaug/settings/PreferenceSettings.jsx'
-import AppearanceSettings from '../../components/Daugdaug/settings/AppearanceSettings.jsx'
-import PrivacySettings from '../../components/Daugdaug/settings/PrivacySettings.jsx'
-import SecuritySettings from '../../components/Daugdaug/settings/SecuritySettings.jsx'
+import AccountSettings from '../../components/Daugdaug/settings/settingsSections/AccountSettings.jsx'
+import PreferenceSettings from '../../components/Daugdaug/settings/settingsSections/PreferenceSettings.jsx'
+import AppearanceSettings from '../../components/Daugdaug/settings/settingsSections/AppearanceSettings.jsx'
+import PrivacySettings from '../../components/Daugdaug/settings/settingsSections/PrivacySettings.jsx'
+import SecuritySettings from '../../components/Daugdaug/settings/settingsSections/SecuritySettings.jsx'
 
 const TITLES = {
   account: ['Account settings', 'Update your personal information.'],

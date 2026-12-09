@@ -1,6 +1,6 @@
 // SettingsMenu: the sage column with the settings tabs. The active tab gets the cream pill.
 import { NavLink } from "react-router";
-import { SETTINGS_SECTIONS } from "./SettingsTab";
+import { SETTINGS_SECTIONS } from "./settingsTab";
 
 function SettingsMenu({ search }){
     const text = search.trim().toLowerCase() //not case sensitive when searching
