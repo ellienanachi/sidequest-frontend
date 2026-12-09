@@ -1,101 +1,43 @@
-import {
-  Bell,
-  Bookmark,
-  ChevronRight,
-  CircleUser,
-  ClipboardCheck,
-  DoorOpen,
-  Flag,
-  Laugh,
-  Menu,
-  Plus,
-  Settings,
-  Target,
-  Mail,
-  Search
-} from 'lucide-react'
+// Notifications page (static): the sample notifications, newest first, with the All / Unread pills.
+import { CheckCheck } from 'lucide-react'
+import { SAMPLE_NOTIFICATIONS } from '../../data/Daugdaug/notifications.js'
+import NotificationItem from '../../components/Daugdaug/notifications/NotificationItem.jsx'
 
-import { Link, NavLink } from 'react-router'
-import { useState } from "react";
-import NotificationItem from "../../components/Daugdaug/NotificationItem";
+const PILL = 'rounded-full border-2 border-[#1e3b2f] px-4 py-0.5 text-base'
+const unreadCount = SAMPLE_NOTIFICATIONS.filter((n) => !n.read).length
 
-const initialNotifications = [
-    {
-        id: crypto.randomUUID(),
-        type: "quest",
-        title: "Your quest has been accepted",
-        message: "A student accepted your posted quest",
-        time: "10 minutes ago",
-        read: "false"
-    },
-    {
-    id: crypto.randomUUID(),
-    type: "message",
-    title: "You received a new message.",
-    message: "Someone sent you a message about your accepted quest.",
-    time: "1 hour ago",
-    read: false,
-  },
-  {
-    id: crypto.randomUUID(),
-    type: "quest",
-    title: "Quest deadline reminder",
-    message: "Remember to complete your accepted quest before its deadline.",
-    time: "Yesterday",
-    read: true,
-  },
-  {
-    id: crypto.randomUUID(),
-    type: "message",
-    title: "New conversation",
-    message: "A student started a conversation with you.",
-    time: "2 days ago",
-    read: true,
-  },
-];
+function Notifications() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h1 className="font-display text-[40px] leading-tight text-[#1e3b2f]">Notifications</h1>
+        <p className="text-lg">Updates about your quests and requests</p>
+      </div>
 
-const filterOptions = [
-    {id: "all", label: "All Notifications", icon: Target },
-    { id: "quest", label: "Quest Updates", icon: Flag },
-    { id: "message", label: "Messages", icon: Mail },
-]
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={PILL + ' bg-[#1e3b2f] text-[#f5f0e6]'}>
+          All
+        </button>
+        <button type="button" className={PILL}>
+          Unread ({unreadCount})
+        </button>
+        <button
+          type="button"
+          className="ml-auto flex items-center gap-2 rounded-full bg-[#1e3b2f] px-5 py-1.5 text-base text-[#f5f0e6]"
+        >
+          <CheckCheck size={18} /> Mark all as read
+        </button>
+      </div>
 
-function Notifications(){
-    const [notifications, setNotifications] = useState(initialNotifications);
-    const [activeFilter, setActiveFilter] = useState("all");
-    const [notice, setNotice] = useState("");
-
-    const visibleNotifications = notifications.filter((notification) => {
-        if(activeFilter === "all"){
-            return true;
-        }
-        return notification.type === activeFilter;
-    })
-
-    function handleMarkAllRead(){
-        setNotifications(
-            notifications.map((notification) => ({
-                ...notification,
-                read:true,
-            }))
-        );
-        setNotice("All notifications have been marked as read.");
-    }
-
-    return (
-        <>
-            <div className="mx-auto max-w-7xl px-2 py-3">
-                <div className="mb-7">
-                    <div className="mb-4 flex items center gap-3">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#819078] text-xl text-[#1E3B2F]">
-                            <Search size={15}/>
-                        </span>
-                        <input></input>
-                    </div>
-                </div>
-            </div>
-        </>
-    )
+      <section className="rounded-[17px] bg-[#7f8c6a] p-5">
+        <ul className="flex flex-col gap-3">
+          {SAMPLE_NOTIFICATIONS.map((notification) => (
+            <NotificationItem key={notification.id} notification={notification} onMarkRead={() => {}} />
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
 }
 
-export default Notifications;
+export default Notifications

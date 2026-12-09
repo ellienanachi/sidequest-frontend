@@ -11,6 +11,7 @@ function App() {
       <Route element={<Layout />}>
         <Route path="/settings" element={<Settings />}/>
         <Route path="/settings/:tab" element={<Settings />}/>
+        <Route path="/notifications" element={<Notifications />}/>
         <Route path="/messages" element={<Messages />} />
         <Route path="*" element={<NotFound />} />
       </Route>
