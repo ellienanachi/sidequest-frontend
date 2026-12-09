@@ -1,9 +1,9 @@
 // SecuritySettings: sign-in protection and this device's session.
 // The backend has no password change or two-step verification yet, so those buttons are off.
 import { Shield } from 'lucide-react'
-import SettingRow from '..SettingsRow'
-import SectionTitle from '..SectionTitle'
-import SettingsToggle from '..SettingsToggle'
+import SettingRow from '../SettingsRow'
+import SectionTitle from '../SectionTitle'
+import SettingsToggle from '../SettingsToggle'
 
 const SMALL = 'rounded-full bg-[#e4e8d4] px-4 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-60'
 
