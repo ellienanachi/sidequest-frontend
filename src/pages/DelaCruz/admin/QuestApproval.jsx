@@ -1,3 +1,4 @@
+// Quest approval (admin): new quests wait here (PENDING) until an admin approves or rejects them.
 //   GET  /api/admin/quests?status=PENDING      oldest first, with the poster's real name
 //   POST /api/admin/quests/{id}/approve        {"adminId": 7}                PENDING -> OPEN
 //   POST /api/admin/quests/{id}/reject         {"adminId": 7, "reason": ...} PENDING -> REJECTED, energy refunded
