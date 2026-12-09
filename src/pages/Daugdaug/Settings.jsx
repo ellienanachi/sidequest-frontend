@@ -68,7 +68,7 @@ function Settings() {
     setBusy(false)
   }
 
-  const [title, subtitle] = TITLE[tab]
+  const [title, subtitle] = TITLES[tab]
 
   return (
     <>
