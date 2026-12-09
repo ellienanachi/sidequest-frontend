@@ -9,13 +9,13 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/messages" replace />} />
-      <Route Route element={<Layout />}>
-      <Route path="/messages" element={<Messages />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/profile/:userId" element={<Profile />} />
-      <Route path="/admin/reports" element={<AdminReports />} />
-      <Route path="*" element={<NotFound />} />
-</Route>
+      <Route element={<Layout />}>
+        <Route path="/messages" element={<Messages />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/profile/:userId" element={<Profile />} />
+        <Route path="/admin/reports" element={<AdminReports />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
   );
 }
