@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 function ModerateForm({ canSuspend, onModerate }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [action, setAction] = useState(canSuspend ? 'suspend' : 'ban')
+  const [action, setAction] = useState('suspend')
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')
 
@@ -11,16 +11,30 @@ function ModerateForm({ canSuspend, onModerate }) {
     e.preventDefault()
     try {
       await onModerate(action, reason.trim())
+      // It worked: close the form and empty it for next time.
+      setIsOpen(false)
+      setReason('')
     } catch (err) {
       setError(err.message)
     }
+  }
+
+  // Open the form. A suspended user can only be banned, so start on the choice they can have.
+  function handleOpen() {
+    if (canSuspend) {
+      setAction('suspend')
+    } else {
+      setAction('ban')
+    }
+    setError('')
+    setIsOpen(true)
   }
 
   if (!isOpen) {
     return (
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={handleOpen}
         className="rounded-[17px] border border-[#8f2d2d] px-4 py-1 text-base text-[#8f2d2d]"
       >
         {canSuspend ? 'Suspend or ban' : 'Ban'}

@@ -1,6 +1,6 @@
-// Admin Reports page: fetches GET /api/reports and sends review, resolve and dismiss with adminId.
+// Admin Reports page: fetches GET /api/reports and sends review, resolve and dismiss.
+// The backend knows which admin is logged in, so we never send an admin id.
 import { useEffect, useState } from 'react'
-import { ADMIN_ID } from '../../currentUser.js'
 import { getJson, postJson } from '../../utils/api.js'
 import ReportStatusTabs from '../../components/Sanchez/admin/reports/ReportStatusTabs.jsx'
 import ReportTypeFilter from '../../components/Sanchez/admin/reports/ReportTypeFilter.jsx'
@@ -20,7 +20,9 @@ function AdminReports() {
 
     async function loadReports() {
       let path = '/reports?status=' + status
-      if (targetType) path += '&targetType=' + targetType
+      if (targetType) {
+        path = path + '&targetType=' + targetType
+      }
       try {
         const data = await getJson(path)
         if (!ignore) setReports(data)
@@ -37,7 +39,9 @@ function AdminReports() {
   }, [status, targetType])
 
   function handleStatusChange(newStatus) {
-    if (newStatus === status) return
+    if (newStatus === status) {
+      return
+    }
     setStatus(newStatus)
     setLoading(true)
     setError('')
@@ -45,7 +49,9 @@ function AdminReports() {
   }
 
   function handleTypeChange(newType) {
-    if (newType === targetType) return
+    if (newType === targetType) {
+      return
+    }
     setTargetType(newType)
     setLoading(true)
     setError('')
@@ -53,7 +59,7 @@ function AdminReports() {
 
   // action is 'review', 'resolve' or 'dismiss'.
   async function handleAction(reportId, action) {
-    await postJson('/reports/' + reportId + '/' + action, { adminId: ADMIN_ID })
+    await postJson('/reports/' + reportId + '/' + action)
 
     if (action === 'review') {
       // Go to the Under review tab, so the admin sees the report there with Resolve and Dismiss.

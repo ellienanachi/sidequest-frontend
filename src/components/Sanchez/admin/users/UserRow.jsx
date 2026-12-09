@@ -19,7 +19,6 @@ function UserRow({ user, onModerate, onReinstate }) {
         )}
         {user.status !== 'BANNED' && (
           <ModerateForm
-            key={user.status}
             canSuspend={user.status === 'ACTIVE'}
             onModerate={(action, reason) => onModerate(user.id, action, reason)}
           />

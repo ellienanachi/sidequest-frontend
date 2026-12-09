@@ -1,6 +1,6 @@
-// Admin Quest Approval page: fetches GET /api/admin/quests?status=... and sends approve or reject with adminId.
+// Admin Quest Approval page: fetches GET /api/admin/quests?status=... and sends approve or reject.
+// The backend knows which admin is logged in, so we never send an admin id.
 import { useEffect, useState } from "react";
-import { ADMIN_ID } from "../../currentUser.js";
 import { getJson, postJson } from "../../utils/api.js";
 import QuestStatusTabs from "../../components/Sanchez/admin/quests/QuestStatusTabs.jsx";
 import PendingQuestList from "../../components/Sanchez/admin/quests/PendingQuestList.jsx";
@@ -33,7 +33,9 @@ function AdminQuestApproval() {
   }, [status]);
 
   function handleStatusChange(newStatus) {
-    if (newStatus === status) return;
+    if (newStatus === status) {
+      return;
+    }
     setStatus(newStatus);
     setLoading(true);
     setError("");
@@ -41,17 +43,14 @@ function AdminQuestApproval() {
   }
 
   async function handleApprove(questId) {
-    const quest = await postJson("/admin/quests/" + questId + "/approve", {
-      adminId: ADMIN_ID,
-    });
+    const quest = await postJson("/admin/quests/" + questId + "/approve");
     setQuests(quests.filter((q) => q.id !== questId));
     setNotice('"' + quest.title + '" is now on the Quest Board.');
   }
 
   async function handleReject(questId, reason) {
     const quest = await postJson("/admin/quests/" + questId + "/reject", {
-      adminId: ADMIN_ID,
-      reason,
+      reason: reason,
     });
     setQuests(quests.filter((q) => q.id !== questId));
     setNotice(
@@ -59,6 +58,11 @@ function AdminQuestApproval() {
         quest.title +
         '" was rejected. The quest giver got the reason and their energy back.',
     );
+  }
+
+  let emptyText = "No quests here.";
+  if (status === "PENDING") {
+    emptyText = "All caught up. No quests are waiting.";
   }
 
   return (
@@ -77,11 +81,7 @@ function AdminQuestApproval() {
       {!loading && !error && (
         <PendingQuestList
           quests={quests}
-          emptyText={
-            status === "PENDING"
-              ? "All caught up. No quests are waiting."
-              : "No quests here."
-          }
+          emptyText={emptyText}
           onApprove={handleApprove}
           onReject={handleReject}
         />

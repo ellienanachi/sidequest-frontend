@@ -1,6 +1,6 @@
-// Admin Users page: fetches GET /api/admin/users and sends suspend, ban or reinstate with adminId.
+// Admin Users page: fetches GET /api/admin/users and sends suspend, ban or reinstate.
+// The backend knows which admin is logged in, so we never send an admin id.
 import { useEffect, useState } from 'react'
-import { ADMIN_ID } from '../../currentUser.js'
 import { getJson, postJson } from '../../utils/api.js'
 import UserStatusFilter from '../../components/Sanchez/admin/users/UserStatusFilter.jsx'
 import UserList from '../../components/Sanchez/admin/users/UserList.jsx'
@@ -15,7 +15,11 @@ function AdminUsers() {
     let ignore = false
 
     async function loadUsers() {
-      const path = status ? '/admin/users?status=' + status : '/admin/users'
+      // Everyone, or only one status, e.g. /admin/users?status=BANNED
+      let path = '/admin/users'
+      if (status) {
+        path = '/admin/users?status=' + status
+      }
       try {
         const data = await getJson(path)
         if (!ignore) setUsers(data)
@@ -32,7 +36,9 @@ function AdminUsers() {
   }, [status])
 
   function handleStatusChange(newStatus) {
-    if (newStatus === status) return
+    if (newStatus === status) {
+      return
+    }
     setStatus(newStatus)
     setLoading(true)
     setError('')
@@ -50,14 +56,13 @@ function AdminUsers() {
   // action is 'suspend' or 'ban'.
   async function handleModerate(userId, action, reason) {
     const updated = await postJson('/admin/users/' + userId + '/' + action, {
-      adminId: ADMIN_ID,
-      reason,
+      reason: reason,
     })
     replaceUser(updated)
   }
 
   async function handleReinstate(userId) {
-    const updated = await postJson('/admin/users/' + userId + '/reinstate', { adminId: ADMIN_ID })
+    const updated = await postJson('/admin/users/' + userId + '/reinstate')
     replaceUser(updated)
   }
 
