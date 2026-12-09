@@ -13,7 +13,7 @@ import {
   Target,
   Users,
 } from 'lucide-react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { getMe, logOut } from '../../../currentUser.js'
 import { getJson } from '../../../utils/api.js'
 
@@ -55,30 +55,34 @@ const ADMIN_SECTIONS = [
 
 const LINK = 'flex w-full items-center gap-3 py-1.5 text-xl'
 
-// One sidebar link. NavLink knows if its path is the page you're on (isActive).
+// One sidebar link. isActive is true when it is the page you are on:
+// then it turns gold and gets the little arrow.
 // badge is the number drawn next to the label (0 draws nothing).
-function SideLink({ to, label, Icon, badge }) {
+function SideLink({ to, label, Icon, badge, isActive }) {
+  let className = LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'
+  let arrowClass = 'invisible'
+  if (isActive) {
+    className = LINK + ' text-[#c8b48a]'
+    arrowClass = ''
+  }
+
   return (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        isActive ? LINK + ' text-[#c8b48a]' : LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'
-      }
-    >
-      {({ isActive }) => (
-        <>
-          <ChevronRight size={20} className={isActive ? '' : 'invisible'} />
-          <Icon size={24} />
-          <span className="flex-1">{label}</span>
-          {badge > 0 && (
-            <span className="grid min-w-6 place-items-center rounded-full bg-[#c8b48a] px-1.5 text-[15px] text-[#1e3b2f]">
-              {badge}
-            </span>
-          )}
-        </>
+    <Link to={to} className={className}>
+      <ChevronRight size={20} className={arrowClass} />
+      <Icon size={24} />
+      <span className="flex-1">{label}</span>
+      {badge > 0 && (
+        <span className="grid min-w-6 place-items-center rounded-full bg-[#c8b48a] px-1.5 text-[15px] text-[#1e3b2f]">
+          {badge}
+        </span>
       )}
-    </NavLink>
+    </Link>
   )
+}
+
+// /quests is also the active link on /quests/4, and /settings on /settings/privacy.
+function isOnPage(pathname, to) {
+  return pathname === to || pathname.startsWith(to + '/')
 }
 
 function Nav() {
@@ -90,15 +94,19 @@ function Nav() {
   // Count the unread notifications again every time the page changes.
   //   GET /api/notifications/user/{me}/unread-count  ->  {"count": 2}
   useEffect(() => {
-    if (isAdmin) return
+    // Admins get no Notifications link, so there is nothing to count.
+    if (isAdmin) {
+      return
+    }
     let ignore = false
 
     async function loadUnread() {
       try {
         const data = await getJson('/notifications/user/' + me.id + '/unread-count')
         if (!ignore) setUnread(data.count)
-      } catch {
+      } catch (err) {
         // No badge if it can't load. The Notifications page shows the error.
+        console.log(err.message)
       }
     }
 
@@ -133,13 +141,20 @@ function Nav() {
               label={link.label}
               Icon={link.Icon}
               badge={link.to === '/notifications' ? unread : 0}
+              isActive={isOnPage(pathname, link.to)}
             />
           ))}
         </div>
       ))}
 
       <div className="mt-auto pt-6">
-        <SideLink to="/profile" label="Profile" Icon={CircleUser} badge={0} />
+        <SideLink
+          to="/profile"
+          label="Profile"
+          Icon={CircleUser}
+          badge={0}
+          isActive={isOnPage(pathname, '/profile')}
+        />
         <button type="button" onClick={logOut} className={LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'}>
           <ChevronRight size={20} className="invisible" />
           <DoorOpen size={24} />
