@@ -1,5 +1,3 @@
-// My Quests: quests you posted (/my-quests) and quests you asked to do (/my-quests?tab=accepted),
-// with status pills to narrow the list.
 //   GET   /api/quests                                every quest (yours, and the ones you asked to do)
 //   GET   /api/quest-acceptances/adventurer/{you}    quests you asked to do
 //   GET   /api/quest-acceptances/quest/{id}          who asked to do each of your quests
@@ -30,10 +28,10 @@ import {
 const TAB = 'rounded-full border-2 border-[#1e3b2f] px-6 py-1.5 text-lg'
 const PILL = 'rounded-full border border-[#1e3b2f] px-3 py-0.5 text-sm'
 
-// Once someone is picked, their request has one of these statuses.
+// requested quest progress -R
 const PICKED = ['accepted', 'in_progress', 'completed']
 
-// Did user `meId` already review someone for this quest? Their public profile lists the reviews they got.
+// Check if the user has already reviewed this profile -R
 function alreadyReviewed(profile, meId, questId) {
   return profile.reviews.some((review) => review.reviewerId === meId && review.questId === questId)
 }
@@ -65,7 +63,7 @@ export default function MyQuests() {
         const payments = await getJson('/payments/payer/' + me.id)
         const notifications = await getJson('/notifications/user/' + me.id)
 
-        // 1. Quests you posted, each with who asked to do it and who you picked.
+        // Quests you posted -R
         const postedList = []
         for (const quest of allQuests) {
           if (quest.posterId !== me.id) {
@@ -75,7 +73,7 @@ export default function MyQuests() {
           const requests = []
           let picked = null
           for (const acceptance of acceptances) {
-            // Add the person's public profile, for their name and rating.
+            // Add the person's public profile, for their name and rating -R.
             acceptance.adventurer = await getJson('/profiles/' + acceptance.adventurerId + '/public')
             if (acceptance.status === 'requested') {
               requests.push(acceptance)

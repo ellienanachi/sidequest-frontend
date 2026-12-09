@@ -1,6 +1,3 @@
-//   GET /api/quests                   every quest (we keep the OPEN ones)
-//   GET /api/quests?posterId={you}    your own quests, for Awaiting Approval
-//   GET /api/profiles/{you}/public    your rank, for the rank card
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Expand, MapPin } from 'lucide-react'
@@ -29,13 +26,14 @@ const DARK_BUTTON =
 
 export default function Dashboard() {
   const me = getMe()
-  const [quests, setQuests] = useState([]) // everyone's open quests
-  const [posted, setPosted] = useState([]) // the quests you posted, any status
-  const [profile, setProfile] = useState(null) // your public profile, for the rank card
+  const [quests, setQuests] = useState([]) 
+  const [posted, setPosted] = useState([]) // user's own posted quests
+  const [profile, setProfile] = useState(null) 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [location, setLocation] = useState(me.preferredLocation || '') // '' = anywhere
 
+  // runs only at the first render, ignore is js here to avoid memory leak
   useEffect(() => {
     let ignore = false
 
@@ -46,7 +44,7 @@ export default function Dashboard() {
         if (!ignore) setQuests(named)
       } catch (err) {
         if (!ignore) setError(err.message)
-      }
+      } 
       if (!ignore) setLoading(false)
     }
 
@@ -64,6 +62,7 @@ export default function Dashboard() {
       }
     }
 
+    // if it unmounts before data fetching it sets ignore to true
     loadQuests()
     loadMine()
     return () => {
@@ -71,10 +70,14 @@ export default function Dashboard() {
     }
   }, [])
 
-  // Other people's open quests at the chosen place ('' means anywhere), at most three.
+  //get quests that aren't the user's own
   const others = quests.filter((quest) => quest.posterId !== me.id)
+  
+  //get quests filtered by location but until 3 only
   const near = others.filter((quest) => !location || quest.location === location).slice(0, 3)
-  // One button per place: yours first, then every place with an open quest (each place once).
+
+
+  //make a duplicate list of location names, user's se preferred location should be first.
   const places = []
   if (me.preferredLocation) {
     places.push(me.preferredLocation)
@@ -84,6 +87,8 @@ export default function Dashboard() {
       places.push(quest.location)
     }
   }
+
+  //get pending quests
   const waiting = posted.filter((quest) => quest.status === 'PENDING')
 
   return (
@@ -111,6 +116,8 @@ export default function Dashboard() {
             >
               Anywhere
             </button>
+
+            {/*get the location buttons*/}
             {places.map((place) => (
               <button
                 key={place}
@@ -131,6 +138,8 @@ export default function Dashboard() {
               No open quests {location ? 'at ' + location : ''} right now. Try another place, or Show All.
             </p>
           )}
+
+          {/*get the filtered quests*/}
           <ul className="flex flex-col gap-4">
             {near.map((quest) => (
               <QuestRow key={quest.id} quest={quest} />

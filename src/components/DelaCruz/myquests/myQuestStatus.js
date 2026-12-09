@@ -13,20 +13,22 @@ export function postedStatus(item) {
 
 
 export function acceptedStatus(acceptance) {
-  switch (acceptance.status) {
-    case 'requested':
-      return { key: 'requested', label: 'Requested' }
-    case 'accepted':
-      return { key: 'in_progress', label: 'Accepted', dark: true }
-    case 'in_progress':
-      return { key: 'in_progress', label: 'In progress', dark: true }
-    case 'completed':
-      return { key: 'completed', label: 'Completed' }
-    case 'rejected':
-      return { key: 'closed', label: 'Not picked' }
-    default:
-      return { key: 'closed', label: 'Cancelled' }
+  if (acceptance.status === 'requested') {
+    return { key: 'requested', label: 'Requested' }
   }
+  if (acceptance.status === 'accepted') {
+    return { key: 'in_progress', label: 'Accepted', dark: true }
+  }
+  if (acceptance.status === 'in_progress') {
+    return { key: 'in_progress', label: 'In progress', dark: true }
+  }
+  if (acceptance.status === 'completed') {
+    return { key: 'completed', label: 'Completed' }
+  }
+  if (acceptance.status === 'rejected') {
+    return { key: 'closed', label: 'Not picked' }
+  }
+  return { key: 'closed', label: 'Cancelled' }
 }
 
 export const POSTED_FILTERS = [

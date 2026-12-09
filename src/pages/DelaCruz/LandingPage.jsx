@@ -3,9 +3,6 @@ import side from '../../assets/LightBulb.png'
 import AuthPanel from '../../components/Daugdaug/authentication/AuthPanel.jsx'
 
 
-const INPUT =
-  'h-14 w-full rounded-[8px] bg-[#7f8c6a] px-4 text-center text-lg text-[#f5f0e6] shadow-[0_6px_0_#c8b48a] outline-none placeholder:text-[#f5f0e6]'
-
 export default function LandingPage() {
   return (
     <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#1e3b2f] px-4 pt-40 pb-16">
@@ -24,6 +21,8 @@ export default function LandingPage() {
         <h1 className="font-display text-6xl tracking-wide whitespace-nowrap text-[#1e3b2f] [text-shadow:4px_4px_0_#c8b48a] sm:text-7xl">
           SIDE QUEST
         </h1>
+
+        {/*Daugdaug part*/}
         <AuthPanel />
       </div>
     </main>
