@@ -7,6 +7,7 @@ import Messages from "./pages/Sanchez/Messages.jsx";
 function App() {
   return (
     <Routes>
+      <Route path="/" element={<Navigate to="/messages" replace />} />
       <Route element={<Layout />}>
         <Route path="/messages" element={<Messages />} />
         <Route path="/profile" element={<Profile />} />
