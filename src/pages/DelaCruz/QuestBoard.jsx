@@ -1,7 +1,10 @@
-import { useState } from 'react'
+//   GET /api/quests       every quest
+//   GET /api/categories   for the category pills
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { getMe } from '../../currentUser.js'
-import useOpenQuests from '../../hooks/DelaCruz/useOpenQuests.js'
+import { getJson } from '../../utils/api.js'
+import { getCategories, withNames } from '../../utils/lookups.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import CategoryPills from '../../components/DelaCruz/quests/CategoryPills.jsx'
 import QuestFilters from '../../components/DelaCruz/quests/QuestFilters.jsx'
@@ -13,13 +16,41 @@ const NO_FILTERS = { size: '', minReward: '', maxReward: '' }
 export default function QuestBoard() {
   const me = getMe()
   const [searchParams] = useSearchParams()
-  const { quests, categories, loading, error } = useOpenQuests()
-
+  const [quests, setQuests] = useState([])
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [search, setSearch] = useState(searchParams.get('q') || '')
   const [categoryId, setCategoryId] = useState(null) // null = All
   const [nearMe, setNearMe] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [filters, setFilters] = useState(NO_FILTERS)
+
+  useEffect(() => {
+    let ignore = false
+
+    // GET /api/quests gives every quest, any status, so we keep only the OPEN ones.
+    async function loadQuests() {
+      try {
+        const all = await getJson('/quests')
+        const open = all.filter((quest) => quest.status === 'OPEN')
+        const named = await withNames(open)
+        const categoryData = await getCategories()
+        if (!ignore) {
+          setQuests(named)
+          setCategories(categoryData)
+        }
+      } catch (err) {
+        if (!ignore) setError(err.message)
+      }
+      if (!ignore) setLoading(false)
+    }
+
+    loadQuests()
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   // Does the quest pass every filter that has a value?
   function matches(quest) {

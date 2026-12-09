@@ -1,12 +1,13 @@
-//   GET /api/quests?posterId={you}   your own quests, for Awaiting Approval (loaded right here)
+//   GET /api/quests                   every quest (we keep the OPEN ones)
+//   GET /api/quests?posterId={you}    your own quests, for Awaiting Approval
+//   GET /api/profiles/{you}/public    your rank, for the rank card
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Expand, Info, MapPin } from 'lucide-react'
+import { Expand, MapPin } from 'lucide-react'
 import { CURRENT_USER_ID, getMe } from '../../currentUser.js'
 import { getJson } from '../../utils/api.js'
 import { firstName } from '../../utils/format.js'
-import useOpenQuests from '../../hooks/DelaCruz/useOpenQuests.js'
-import useProfile from '../../hooks/Sanchez/useProfile.js'
+import { withNames } from '../../utils/lookups.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import RankProgress from '../../components/Sanchez/profile/RankProgress.jsx'
 import QuestRow from '../../components/DelaCruz/dashboard/QuestRow.jsx'
@@ -15,40 +16,74 @@ import AwaitingList from '../../components/DelaCruz/dashboard/AwaitingList.jsx'
 const COUNT_WORDS = ['NO', 'ONE', 'TWO', 'THREE']
 const PLACE = 'rounded-full border-2 border-[#1e3b2f] px-4 py-0.5 text-base'
 
+// The place buttons: dark when picked, outlined otherwise.
+function placeClass(isPicked) {
+  if (isPicked) {
+    return PLACE + ' bg-[#1e3b2f] text-[#f5f0e6]'
+  }
+  return PLACE + ' text-[#1e3b2f] hover:bg-[#f5f0e6]/40'
+}
+
 const DARK_BUTTON =
   'flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#1e3b2f] px-4 py-3 text-lg text-[#f5f0e6] hover:bg-[#2c5143]'
 
 export default function Dashboard() {
   const me = getMe()
-  const { quests, loading, error } = useOpenQuests()
-  const { profile } = useProfile(CURRENT_USER_ID)
+  const [quests, setQuests] = useState([]) // everyone's open quests
   const [posted, setPosted] = useState([]) // the quests you posted, any status
+  const [profile, setProfile] = useState(null) // your public profile, for the rank card
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [location, setLocation] = useState(me.preferredLocation || '') // '' = anywhere
 
   useEffect(() => {
     let ignore = false
 
-    async function loadPosted() {
+    async function loadQuests() {
       try {
-        const data = await getJson('/quests?posterId=' + CURRENT_USER_ID)
-        if (!ignore) setPosted(data)
-      } catch {
-        // Awaiting Approval just stays empty; the quests above show their own error.
+        const all = await getJson('/quests')
+        const named = await withNames(all.filter((quest) => quest.status === 'OPEN'))
+        if (!ignore) setQuests(named)
+      } catch (err) {
+        if (!ignore) setError(err.message)
+      }
+      if (!ignore) setLoading(false)
+    }
+
+    // These two only fill the side cards, so if they fail the cards just stay empty.
+    async function loadMine() {
+      try {
+        const postedData = await getJson('/quests?posterId=' + CURRENT_USER_ID)
+        const profileData = await getJson('/profiles/' + CURRENT_USER_ID + '/public')
+        if (!ignore) {
+          setPosted(postedData)
+          setProfile(profileData)
+        }
+      } catch (err) {
+        console.log(err.message)
       }
     }
 
-    loadPosted()
+    loadQuests()
+    loadMine()
     return () => {
       ignore = true
     }
   }, [])
 
-  const [location, setLocation] = useState(me.preferredLocation || '') // '' = anywhere
-
   // Other people's open quests at the chosen place ('' means anywhere), at most three.
   const others = quests.filter((quest) => quest.posterId !== me.id)
   const near = others.filter((quest) => !location || quest.location === location).slice(0, 3)
-  // One button per place: yours first, then every place with an open quest.
-  const places = [...new Set([me.preferredLocation, ...others.map((quest) => quest.location)].filter(Boolean))]
+  // One button per place: yours first, then every place with an open quest (each place once).
+  const places = []
+  if (me.preferredLocation) {
+    places.push(me.preferredLocation)
+  }
+  for (const quest of others) {
+    if (!places.includes(quest.location)) {
+      places.push(quest.location)
+    }
+  }
   const waiting = posted.filter((quest) => quest.status === 'PENDING')
 
   return (
@@ -68,15 +103,23 @@ export default function Dashboard() {
               Show All <Expand size={15} />
             </Link>
             <MapPin size={18} className="ml-2 text-[#1e3b2f]" aria-hidden="true" />
-            {['', ...places].map((place) => (
+            <button
+              type="button"
+              aria-pressed={location === ''}
+              onClick={() => setLocation('')}
+              className={placeClass(location === '')}
+            >
+              Anywhere
+            </button>
+            {places.map((place) => (
               <button
-                key={place || 'anywhere'}
+                key={place}
                 type="button"
                 aria-pressed={location === place}
                 onClick={() => setLocation(place)}
-                className={PLACE + (location === place ? ' bg-[#1e3b2f] text-[#f5f0e6]' : ' text-[#1e3b2f] hover:bg-[#f5f0e6]/40')}
+                className={placeClass(location === place)}
               >
-                {place || 'Anywhere'}
+                {place}
               </button>
             ))}
           </div>
@@ -97,13 +140,7 @@ export default function Dashboard() {
       </div>
 
       <aside className="flex flex-col gap-6">
-        {profile && (
-          <RankProgress rank={profile.rank}>
-            <Link to="/profile" className={DARK_BUTTON + ' mt-5'}>
-              <Info size={18} /> More details on tiers
-            </Link>
-          </RankProgress>
-        )}
+        {profile && <RankProgress rank={profile.rank} />}
         <AwaitingList quests={waiting} />
         <Link to="/my-quests" className={DARK_BUTTON}>
           View all quests details
