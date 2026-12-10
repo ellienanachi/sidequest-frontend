@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Expand, MapPin } from 'lucide-react'
 import { CURRENT_USER_ID, getMe } from '../../currentUser.js'
 import { getJson } from '../../utils/api.js'
+import { SettingsContext } from '../../SettingsContext.js'
 import { firstName } from '../../utils/format.js'
 import { withNames } from '../../utils/lookups.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
@@ -26,12 +27,15 @@ const DARK_BUTTON =
 
 export default function Dashboard() {
   const me = getMe()
+  const { settings } = useContext(SettingsContext)
+  // The place picked in Settings, or else the one saved on the account.
+  const myPlace = settings.preferredLocation || me.preferredLocation || ''
   const [quests, setQuests] = useState([]) 
   const [posted, setPosted] = useState([]) // user's own posted quests
   const [profile, setProfile] = useState(null) 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [location, setLocation] = useState(me.preferredLocation || '') // '' = anywhere
+  const [location, setLocation] = useState(myPlace) // '' = anywhere
 
   // runs only at the first render, ignore is js here to avoid memory leak
   useEffect(() => {
@@ -77,10 +81,14 @@ export default function Dashboard() {
   const near = others.filter((quest) => !location || quest.location === location).slice(0, 3)
 
 
-  //make a duplicate list of location names, user's se preferred location should be first.
+  //make a list of location names without duplicates.
+  //the place you picked comes first (right after Anywhere), then your preferred location.
   const places = []
-  if (me.preferredLocation) {
-    places.push(me.preferredLocation)
+  if (location) {
+    places.push(location)
+  }
+  if (myPlace && !places.includes(myPlace)) {
+    places.push(myPlace)
   }
   for (const quest of others) {
     if (!places.includes(quest.location)) {
