@@ -12,21 +12,27 @@ export const DEFAULT_SETTINGS = {
     textSize: 'normal',
 }
 
+//Saved settings. Not saved settings uses the default
 export function loadSettings(){
-    try{
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(STORAGE_KEY))}
+    const saved = localStorage.getItem(STORAGE_KEY)
+    
+    if(saved === null){
+        return DEFAULT_SETTINGS
     }
-    catch{
-        return DEFAULT_SETTINGS;
-    }
+
+    return {...DEFAULT_SETTINGS, ...JSON.parse(saved)}
 }
 
 export function applyTextApperance(settings){
-    document.documentElement.style.fontSize = settings.textSize === 'large' ? '112.5%' : ''
+    if(settings.textSize === 'large'){
+        document.documentElement.style.fontSize = '112.5%';
+    }
+    else{
+        document.documentElement.style.fontSize = '';
+    }
 }
 
 export function storeSettings(settings){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
     applyTextApperance(settings)
-    window.dispatchEvent(new Event('sidequest-settings'))
 }

@@ -1,33 +1,33 @@
 // Notifications page: your notifications, newest first, with All / Unread pills.
 
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { CheckCheck } from 'lucide-react'
 import { CURRENT_USER_ID } from '../../currentUser.js'
 import { getJson, patchJson } from '../../utils/api.js'
-import useSettings from '../../hooks/Daugdaug/useSettings.js'
+import { SettingsContext } from '../../SettingsContext.js'
 import NotificationItem from '../../components/Daugdaug/notifications/NotificationItem.jsx'
-
-// Tells the sidebar badge (useUnreadCount) to count again.
-function announceChange() {
-  window.dispatchEvent(new Event('sidequest-notifications'))
-}
 
 const PILL = 'rounded-full border-2 border-[#1e3b2f] px-4 py-0.5 text-base'
 
 function Notifications() {
-  const [data, setData] = useState({ loaded: false, notifications: [], error: '' })
+  const { settings } = useContext(SettingsContext)
+  const [notifications, setNotifications] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState('all') // 'all' or 'unread'
 
   useEffect(() => {
     let ignore = false
 
     async function loadNotifications() {
       try {
-        const notifications = await getJson('/notifications/user/' + CURRENT_USER_ID)
-        if (!ignore) setData({ loaded: true, notifications, error: '' })
+        const data = await getJson('/notifications/user/' + CURRENT_USER_ID)
+        if (!ignore) setNotifications(data)
       } catch (err) {
-        if (!ignore) setData({ loaded: true, notifications: [], error: err.message })
+        if (!ignore) setError(err.message)
       }
+      if (!ignore) setLoading(false)
     }
 
     loadNotifications()
@@ -36,33 +36,29 @@ function Notifications() {
     }
   }, [])
 
-  const { notifications, error } = data
-  const loading = !data.loaded
-
-  // Marks some notifications read in the list (all of them when ids is null).
-  function showRead(ids) {
-    setData((old) => ({
-      ...old,
-      notifications: old.notifications.map((n) => (ids === null || ids.includes(n.id) ? { ...n, read: true } : n)),
-    }))
-    announceChange()
-  }
-
   async function markRead(id) {
     await patchJson('/notifications/' + id + '/read')
-    showRead([id])
+    setNotifications(notifications.map((n) => (n.id === id ? { ...n, read: true } : n)))
   }
 
   async function markAllRead() {
-    const unread = notifications.filter((n) => !n.read)
-    await Promise.all(unread.map((n) => patchJson('/notifications/' + n.id + '/read')))
-    showRead(null)
+    for (const n of notifications) {
+      if (!n.read) {
+        await patchJson('/notifications/' + n.id + '/read')
+      }
+    }
+    setNotifications(notifications.map((n) => ({ ...n, read: true })))
   }
-  const { settings } = useSettings()
-  const [filter, setFilter] = useState('all') // 'all' or 'unread'
 
-  const unreadCount = notifications.filter((n) => !n.read).length
-  const shown = filter === 'unread' ? notifications.filter((n) => !n.read) : notifications
+  const unread = notifications.filter((n) => !n.read)
+  let shown = notifications
+  let emptyText =
+    'No notifications yet. You hear here when someone asks for your quest, accepts you, or an admin checks your quest.'
+  if (filter === 'unread') {
+    shown = unread
+    emptyText = 'You’re all caught up.'
+  }
+  const unreadCount = unread.length
 
   return (
     <div className="flex flex-col gap-4">
@@ -99,11 +95,7 @@ function Notifications() {
         {loading && <p className="text-lg text-[#f5f0e6]">Loading notifications...</p>}
         {error && <p className="text-lg text-[#8a2f2f]">{error}</p>}
         {!loading && !error && shown.length === 0 && (
-          <p className="rounded-[17px] bg-[#fbf8f2] p-8 text-center text-lg">
-            {filter === 'unread'
-              ? 'You’re all caught up.'
-              : 'No notifications yet. You hear here when someone asks for your quest, accepts you, or an admin checks your quest.'}
-          </p>
+          <p className="rounded-[17px] bg-[#fbf8f2] p-8 text-center text-lg">{emptyText}</p>
         )}
         <ul className="flex flex-col gap-3">
           {shown.map((notification) => (

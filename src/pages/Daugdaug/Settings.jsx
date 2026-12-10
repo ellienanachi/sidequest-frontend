@@ -1,9 +1,9 @@
 // Settings page: /settings/account, /preferences, /appearance, /privacy, /security.
 
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { CURRENT_USER_ID, getMe, logOut } from '../../currentUser.js'
-import useSettings from '../../hooks/Daugdaug/useSettings.js'
+import { SettingsContext } from '../../SettingsContext.js'
 import { deleteJson, getJson, putJson } from '../../utils/api.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import SettingsMenu from '../../components/Daugdaug/settings/SettingsMenu.jsx'
@@ -14,21 +14,32 @@ import AppearanceSettings from '../../components/Daugdaug/settings/settingsSecti
 import PrivacySettings from '../../components/Daugdaug/settings/settingsSections/PrivacySettings.jsx'
 import SecuritySettings from '../../components/Daugdaug/settings/settingsSections/SecuritySettings.jsx'
 
+// The heading of each tab.
 const TITLES = {
-  account: ['Account settings', 'Update your personal information.'],
-  preferences: ['Preferences', 'Customize how Side Quest works for you.'],
-  appearance: ['Appearance', 'Choose how Side Quest looks on this device.'],
-  privacy: ['Privacy', 'Choose what you share and who can see it.'],
-  security: ['Security', 'Keep your account safe and in your control.'],
+  account: { title: 'Account settings', subtitle: 'Update your personal information.' },
+  preferences: { title: 'Preferences', subtitle: 'Customize how Side Quest works for you.' },
+  appearance: { title: 'Appearance', subtitle: 'Choose how Side Quest looks on this device.' },
+  privacy: { title: 'Privacy', subtitle: 'Choose what you share and who can see it.' },
+  security: { title: 'Security', subtitle: 'Keep your account safe and in your control.' },
 }
 
 function Settings() {
-  const { tab = 'account' } = useParams()
+  // /settings/privacy gives tab = 'privacy'. Plain /settings opens Account.
+  let tab = useParams().tab
+  if (!tab) {
+    tab = 'account'
+  }
   const me = getMe()
-  const { settings, saveSettings } = useSettings()
+  const { settings, saveSettings } = useContext(SettingsContext)
+
   // Your profile row (program and year level). Owner-only endpoints, so they need the login cookie.
   const [profile, setProfile] = useState(null)
   const [accountError, setAccountError] = useState('')
+  const [draft, setDraft] = useState(settings) // the switches as you change them, before Save
+  const [details, setDetails] = useState(null) // program and year as you type them; null = not touched
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     let ignore = false
@@ -48,16 +59,20 @@ function Settings() {
     }
   }, [])
 
+  // An address like /settings/hello is not a tab: go to Account.
+  if (!TITLES[tab]) {
+    return <Navigate to="/settings/account" replace />
+  }
+
   // Puts everything the backend knows about you in one JSON file and downloads it.
   async function exportData() {
-    const [account, publicProfile, history] = await Promise.all([
-      getJson('/profiles/' + CURRENT_USER_ID),
-      getJson('/profiles/' + CURRENT_USER_ID + '/public'),
-      getJson('/profiles/' + CURRENT_USER_ID + '/quest-history'),
-    ])
-    const file = new Blob([JSON.stringify({ account, publicProfile, history }, null, 2)], {
-      type: 'application/json',
-    })
+    const account = await getJson('/profiles/' + CURRENT_USER_ID)
+    const publicProfile = await getJson('/profiles/' + CURRENT_USER_ID + '/public')
+    const history = await getJson('/profiles/' + CURRENT_USER_ID + '/quest-history')
+    const text = JSON.stringify({ account, publicProfile, history }, null, 2)
+
+    // The browser downloads a file when you click a link to it, so make one and click it.
+    const file = new Blob([text], { type: 'application/json' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(file)
     link.download = 'sidequest-data.json'
@@ -70,17 +85,13 @@ function Settings() {
     setProfile(null)
   }
 
-  const [draft, setDraft] = useState(settings) // the switches as you change them, before Save
-  const [details, setDetails] = useState(null) // program and year as you type them; null = not touched
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  if (!TITLES[tab]) return <Navigate to="/settings/account" replace />
-
-  const shownDetails = details || {
-    program: profile ? profile.program || '' : '',
-    yearLevel: profile ? String(profile.yearLevel || '') : '',
+  // What the Program and Year boxes show: what you typed, or else what the backend has.
+  let shownDetails = details
+  if (shownDetails === null) {
+    shownDetails = { program: '', yearLevel: '' }
+    if (profile) {
+      shownDetails = { program: profile.program || '', yearLevel: String(profile.yearLevel || '') }
+    }
   }
 
   function handleChange(name, value) {
@@ -114,7 +125,11 @@ function Settings() {
     setBusy(false)
   }
 
-  const [title, subtitle] = TITLES[tab]
+  // The line at the bottom of the panel: "Saved.", an error, or nothing.
+  let panelStatus = status
+  if (!panelStatus && accountError && tab === 'account') {
+    panelStatus = accountError
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -126,9 +141,9 @@ function Settings() {
       <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
         <SettingsMenu search={search} />
         <SettingsPanel
-          title={title}
-          subtitle={subtitle}
-          status={status || (accountError && tab === 'account' ? accountError : '')}
+          title={TITLES[tab].title}
+          subtitle={TITLES[tab].subtitle}
+          status={panelStatus}
           busy={busy}
           onCancel={handleCancel}
           onSave={handleSave}

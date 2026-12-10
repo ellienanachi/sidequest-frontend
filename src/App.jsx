@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { Routes, Route } from 'react-router'
+import { SettingsContext } from './SettingsContext.js'
+import { loadSettings, storeSettings } from './utils/Daugdaug/settings.js'
 import Layout from './components/Sanchez/common/Layout.jsx'
 import NotFound from './components/Sanchez/common/NotFound.jsx'
 import AdminOnly from './components/Sanchez/common/AdminOnly.jsx'
@@ -26,29 +29,40 @@ import NewQuest from './pages/Daugdaug/NewQuest.jsx'
 // Riley's QuestApproval and Hynes's Users stay in their folders, unrouted.
 
 function App() {
+
+  // The settings live here, the closest parent of every page, and go down through SettingsContext.
+  const [settings, setSettings] = useState(() => loadSettings())
+
+  function saveSettings(newSettings){
+    storeSettings(newSettings)
+    setSettings(newSettings)
+  }
+
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route element={<Layout />}>
-        <Route path="/home" element={<Dashboard />} />
-        <Route path="/quests" element={<QuestBoard />} />
-        <Route path="/quests/:questId" element={<QuestMoreInfo />} />
-        <Route path="/my-quests" element={<MyQuests />} />
-        <Route path="/new-quest" element={<NewQuest />} />
-        <Route path="/messages" element={<Messages />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/profile/:userId" element={<Profile />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/settings/:tab" element={<Settings />} />
-        <Route path="/notifications" element={<Notifications />} />
-        <Route element={<AdminOnly />}>
-          <Route path="/admin/reports" element={<AdminReports />} />
-          <Route path="/admin/quests" element={<AdminQuestApproval />} />
-          <Route path="/admin/users" element={<AdminUsers />} />
+    <SettingsContext value = {{ settings, saveSettings}}>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route element={<Layout />}>
+          <Route path="/home" element={<Dashboard />} />
+          <Route path="/quests" element={<QuestBoard />} />
+          <Route path="/quests/:questId" element={<QuestMoreInfo />} />
+          <Route path="/my-quests" element={<MyQuests />} />
+          <Route path="/new-quest" element={<NewQuest />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/:userId" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/settings/:tab" element={<Settings />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route element={<AdminOnly />}>
+            <Route path="/admin/reports" element={<AdminReports />} />
+            <Route path="/admin/quests" element={<AdminQuestApproval />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </SettingsContext>
   )
 }
 
