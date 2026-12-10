@@ -9,6 +9,7 @@ import Profile from './pages/Sanchez/Profile.jsx'
 import AdminReports from './pages/Sanchez/AdminReports.jsx'
 import AdminQuestApproval from './pages/Sanchez/AdminQuestApproval.jsx'
 import AdminUsers from './pages/Sanchez/AdminUsers.jsx'
+import SavedQuests from './pages/Sanchez/SavedQuests.jsx'
 
 // Dela Cruz
 import Landing from './pages/DelaCruz/LandingPage.jsx'
@@ -35,6 +36,7 @@ function App() {
         <Route path="/quests/:questId" element={<QuestMoreInfo />} />
         <Route path="/my-quests" element={<MyQuests />} />
         <Route path="/new-quest" element={<NewQuest />} />
+        <Route path="/saved" element={<SavedQuests />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/profile/:userId" element={<Profile />} />
