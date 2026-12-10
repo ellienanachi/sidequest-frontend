@@ -1,9 +1,8 @@
-//   GET /api/quests       every quest
-//   GET /api/categories   for the category pills
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { getMe } from '../../currentUser.js'
 import { getJson } from '../../utils/api.js'
+import { SettingsContext } from '../../SettingsContext.js'
 import { getCategories, withNames } from '../../utils/lookups.js'
 import SearchBar from '../../components/Sanchez/common/SearchBar.jsx'
 import CategoryPills from '../../components/DelaCruz/quests/CategoryPills.jsx'
@@ -15,6 +14,7 @@ const NO_FILTERS = { size: '', minReward: '', maxReward: '' }
 
 export default function QuestBoard() {
   const me = getMe()
+  const { settings } = useContext(SettingsContext)
   const [searchParams] = useSearchParams()
   const [quests, setQuests] = useState([])
   const [categories, setCategories] = useState([])
@@ -29,7 +29,6 @@ export default function QuestBoard() {
   useEffect(() => {
     let ignore = false
 
-    // GET /api/quests gives every quest, any status, so we keep only the OPEN ones.
     async function loadQuests() {
       try {
         const all = await getJson('/quests')
@@ -52,12 +51,13 @@ export default function QuestBoard() {
     }
   }, [])
 
-  // Does the quest pass every filter that has a value?
+  const myPlace = settings.preferredLocation || me.preferredLocation || ''
+
   function matches(quest) {
     const text = search.trim().toLowerCase()
     if (text && !(quest.title + ' ' + quest.description).toLowerCase().includes(text)) return false
     if (categoryId !== null && quest.categoryId !== categoryId) return false
-    if (nearMe && quest.location !== me.preferredLocation) return false
+    if (nearMe && myPlace && quest.location !== myPlace) return false
     if (filters.size && quest.size !== filters.size) return false
     if (filters.minReward && quest.reward < Number(filters.minReward)) return false
     if (filters.maxReward && quest.reward > Number(filters.maxReward)) return false
@@ -87,7 +87,8 @@ export default function QuestBoard() {
           onToggleNearMe={() => setNearMe(!nearMe)}
         />
         {showFilters && <QuestFilters filters={filters} onChange={setFilters} onClear={() => setFilters(NO_FILTERS)} />}
-        {nearMe && <p className="text-base">Showing quests at {me.preferredLocation || 'your location'}.</p>}
+        {nearMe && myPlace && <p className="text-base">Showing quests at {myPlace}.</p>}
+        {nearMe && !myPlace && <p className="text-base">Choose a preferred location in Settings first.</p>}
 
         {loading && <p className="text-lg">Loading quests...</p>}
         {error && <p className="text-lg text-[#8a2f2f]">Couldn’t load quests ({error}).</p>}
