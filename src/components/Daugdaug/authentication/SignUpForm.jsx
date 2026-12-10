@@ -13,9 +13,9 @@ function SignUpForm({ onCreated }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  // One function for every box: setField('email') returns the onChange for the email box.
-  function setField(name) {
-    return (e) => setForm({ ...form, [name]: e.target.value })
+  // One handler for all three boxes: the box's name says which value to change (Lab 5 Step 4).
+  function handleChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value })
   }
 
   async function handleSubmit(e) {
@@ -37,19 +37,21 @@ function SignUpForm({ onCreated }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
-      <input value={form.fullName} onChange={setField('fullName')} placeholder="Full name" required className={AUTH_INPUT} />
+      <input name="fullName" value={form.fullName} onChange={handleChange} placeholder="Full name" required className={AUTH_INPUT} />
       <input
         type="email"
+        name="email"
         value={form.email}
-        onChange={setField('email')}
+        onChange={handleChange}
         placeholder="you@cit.edu"
         required
         className={AUTH_INPUT}
       />
       <input
         type="password"
+        name="password"
         value={form.password}
-        onChange={setField('password')}
+        onChange={handleChange}
         placeholder="Make a password"
         autoComplete="new-password"
         required

@@ -11,18 +11,29 @@ function PrivacySettings({ draft, onChange, onExport, onDelete }) {
     const [busy, setBusy] = useState(false)
     const [message, setMessage] = useState('')
 
-    async function run(action, doneText){
+    async function handleExport(){
         setBusy(true)
         setMessage('')
-
         try{
-            await action()
-            setMessage(doneText)
+            await onExport()
+            setMessage('Your data was downloaded.')
         }
         catch(err){
             setMessage(err.message)
         }
+        setBusy(false)
+    }
 
+    async function handleDelete(){
+        setBusy(true)
+        setMessage('')
+        try{
+            await onDelete()
+            setMessage('Your profile details were deleted.')
+        }
+        catch(err){
+            setMessage(err.message)
+        }
         setBusy(false)
         setConfirming(false)
     }
@@ -42,14 +53,14 @@ function PrivacySettings({ draft, onChange, onExport, onDelete }) {
 
             <SectionTitle>Your data</SectionTitle>
             <SettingRow title="Download your data" description="Get a copy of your Side Quest information.">
-                <button type="button" disabled={busy} onClick={()=>run(onExport, 'Your data was downloaded.')} className={SMALL + ' bg-[#e4e8d4]'}>
+                <button type="button" disabled={busy} onClick={handleExport} className={SMALL + ' bg-[#e4e8d4]'}>
                 Request export
                 </button>
             </SettingRow>
             <SettingRow tone="danger" title="Delete account" description="Removes your program and year level from your profile.">
                 {confirming ? (
                 <span className="flex gap-2">
-                    <button type="button" disabled={busy} onClick={() => run(onDelete, 'Your profile details were deleted.')} className={SMALL + ' bg-[#8a2f2f] text-[#fbf8f2]'}>
+                    <button type="button" disabled={busy} onClick={handleDelete} className={SMALL + ' bg-[#8a2f2f] text-[#fbf8f2]'}>
                     Yes, delete
                     </button>
                     <button type="button" onClick={() => setConfirming(false)} className={SMALL + ' bg-[#fbf8f2]'}>

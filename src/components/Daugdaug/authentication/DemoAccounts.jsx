@@ -7,6 +7,7 @@ const ACCOUNTS = [
 ]
 
 function DemoAccounts({ onPick }) {
+  // Only while developing (npm run dev), never in the real site.
   if (!import.meta.env.DEV) return null
 
   return (
