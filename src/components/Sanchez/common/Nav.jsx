@@ -13,6 +13,7 @@ import {
   Settings,
   Target,
   Users,
+  X,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { getMe, logOut } from '../../../currentUser.js'
@@ -61,7 +62,7 @@ const LINK = 'flex w-full items-center gap-3 py-1.5 text-xl'
 // One sidebar link. isActive is true when it is the page you are on:
 // then it turns gold and gets the little arrow.
 // badge is the number drawn next to the label (0 draws nothing).
-function SideLink({ to, label, Icon, badge, isActive }) {
+function SideLink({ to, label, Icon, badge, isActive, onClick }) {
   let className = LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'
   let arrowClass = 'invisible'
   if (isActive) {
@@ -70,7 +71,7 @@ function SideLink({ to, label, Icon, badge, isActive }) {
   }
 
   return (
-    <Link to={to} className={className}>
+    <Link to={to} className={className} onClick={onClick}>
       <ChevronRight size={20} className={arrowClass} />
       <Icon size={24} />
       <span className="flex-1">{label}</span>
@@ -94,6 +95,7 @@ function Nav() {
   const { pathname } = useLocation()
   const { settings } = useContext(SettingsContext)
   const [unread, setUnread] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false) // only used on phones
 
   // Quest notifications switched off in Settings: no number on the sidebar.
   let badge = unread
@@ -133,45 +135,80 @@ function Nav() {
     homePage = '/admin/quests'
   }
 
+  // On a phone the sidebar is hidden until the menu button opens it.
+  // From md (768px) up it is always shown, like before.
+  let navClass = 'hidden'
+  if (menuOpen) {
+    navClass = 'flex'
+  }
+
+  function closeMenu() {
+    setMenuOpen(false)
+  }
+
   return (
-    <nav className="sticky top-9 flex h-[calc(100vh-72px)] w-[269px] shrink-0 flex-col overflow-y-auto rounded-[17px] bg-[#1e3b2f] px-6 py-6">
-      <Link to={homePage} className="font-display text-[32px] leading-10 text-[#f5f0e6]">
-        SIDE
-        <br />
-        QUEST
-      </Link>
-
-      {sections.map((section) => (
-        <div key={section.title} className="mt-6">
-          <p className="mb-1 text-base text-[#7f8c6a]">{section.title}</p>
-          {section.links.map((link) => (
-            <SideLink
-              key={link.to}
-              to={link.to}
-              label={link.label}
-              Icon={link.Icon}
-              badge={link.to === '/notifications' ? badge : 0}
-              isActive={isOnPage(pathname, link.to)}
-            />
-          ))}
-        </div>
-      ))}
-
-      <div className="mt-auto pt-6">
-        <SideLink
-          to="/profile"
-          label="Profile"
-          Icon={CircleUser}
-          badge={0}
-          isActive={isOnPage(pathname, '/profile')}
-        />
-        <button type="button" onClick={logOut} className={LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'}>
-          <ChevronRight size={20} className="invisible" />
-          <DoorOpen size={24} />
-          Log Out
+    <>
+      {/* Phones only: a top bar with the menu button */}
+      <div className="flex items-center justify-between rounded-[17px] bg-[#1e3b2f] px-5 py-3 md:hidden">
+        <Link to={homePage} onClick={closeMenu} className="font-display text-2xl text-[#f5f0e6]">
+          SIDE QUEST
+        </Link>
+        <button
+          type="button"
+          aria-label="Menu"
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="flex items-center gap-2 text-[#f5f0e6]"
+        >
+          {badge > 0 && !menuOpen && (
+            <span className="grid min-w-6 place-items-center rounded-full bg-[#c8b48a] px-1.5 text-[15px] text-[#1e3b2f]">
+              {badge}
+            </span>
+          )}
+          {menuOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
       </div>
-    </nav>
+
+      <nav className={navClass + ' flex-col rounded-[17px] bg-[#1e3b2f] px-6 py-6 md:sticky md:top-9 md:flex md:h-[calc(100vh-72px)] md:w-[269px] md:shrink-0 md:overflow-y-auto'}>
+        <Link to={homePage} className="hidden font-display text-[32px] leading-10 text-[#f5f0e6] md:block">
+          SIDE
+          <br />
+          QUEST
+        </Link>
+
+        {sections.map((section) => (
+          <div key={section.title} className="mb-6 md:mt-6 md:mb-0">
+            <p className="mb-1 text-base text-[#7f8c6a]">{section.title}</p>
+            {section.links.map((link) => (
+              <SideLink
+                key={link.to}
+                to={link.to}
+                label={link.label}
+                Icon={link.Icon}
+                badge={link.to === '/notifications' ? badge : 0}
+                isActive={isOnPage(pathname, link.to)}
+                onClick={closeMenu}
+              />
+            ))}
+          </div>
+        ))}
+
+        <div className="md:mt-auto md:pt-6">
+          <SideLink
+            to="/profile"
+            label="Profile"
+            Icon={CircleUser}
+            badge={0}
+            isActive={isOnPage(pathname, '/profile')}
+            onClick={closeMenu}
+          />
+          <button type="button" onClick={logOut} className={LINK + ' text-[#f5f0e6] hover:text-[#c8b48a]'}>
+            <ChevronRight size={20} className="invisible" />
+            <DoorOpen size={24} />
+            Log Out
+          </button>
+        </div>
+      </nav>
+    </>
   )
 }
 
