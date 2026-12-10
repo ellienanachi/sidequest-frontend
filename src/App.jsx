@@ -10,7 +10,6 @@ import AdminOnly from './components/Sanchez/common/AdminOnly.jsx'
 import Messages from './pages/Sanchez/Messages.jsx'
 import Profile from './pages/Sanchez/Profile.jsx'
 import AdminReports from './pages/Sanchez/AdminReports.jsx'
-import AdminUsers from './pages/Sanchez/AdminUsers.jsx'
 import SavedQuests from './pages/Sanchez/SavedQuests.jsx'
 
 // Dela Cruz
@@ -25,6 +24,7 @@ import AdminQuestApproval from './pages/DelaCruz/AdminQuestApproval.jsx'
 import Settings from './pages/Daugdaug/Settings.jsx'
 import Notifications from './pages/Daugdaug/Notifications.jsx'
 import NewQuest from './pages/Daugdaug/NewQuest.jsx'
+import AdminUsers from './pages/Daugdaug/AdminUsers.jsx'
 
 // The three admin pages: Reports (Sanchez), Quest approval (Dela Cruz), Users (Daugdaug).
 

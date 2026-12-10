@@ -1,9 +1,9 @@
-// Admin Users page: fetches GET /api/admin/users and sends suspend, ban or reinstate.
+// Admin Users page (Daugdaug): fetches GET /api/admin/users and sends suspend, ban or reinstate.
 // The backend knows which admin is logged in, so we never send an admin id.
 import { useEffect, useState } from 'react'
 import { getJson, postJson } from '../../utils/api.js'
-import UserStatusFilter from '../../components/Sanchez/admin/users/UserStatusFilter.jsx'
-import UserList from '../../components/Sanchez/admin/users/UserList.jsx'
+import UserStatusFilter from '../../components/Daugdaug/admin/UserStatusFilter.jsx'
+import UserList from '../../components/Daugdaug/admin/UserList.jsx'
 
 function AdminUsers() {
   const [status, setStatus] = useState('')
