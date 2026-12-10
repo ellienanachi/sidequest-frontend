@@ -10,7 +10,6 @@ import AdminOnly from './components/Sanchez/common/AdminOnly.jsx'
 import Messages from './pages/Sanchez/Messages.jsx'
 import Profile from './pages/Sanchez/Profile.jsx'
 import AdminReports from './pages/Sanchez/AdminReports.jsx'
-import AdminQuestApproval from './pages/Sanchez/AdminQuestApproval.jsx'
 import AdminUsers from './pages/Sanchez/AdminUsers.jsx'
 import SavedQuests from './pages/Sanchez/SavedQuests.jsx'
 
@@ -20,14 +19,14 @@ import Dashboard from './pages/DelaCruz/DashBoard.jsx'
 import QuestBoard from './pages/DelaCruz/QuestBoard.jsx'
 import QuestMoreInfo from './pages/DelaCruz/QuestMoreInfo.jsx'
 import MyQuests from './pages/DelaCruz/MyQuests.jsx'
+import AdminQuestApproval from './pages/DelaCruz/AdminQuestApproval.jsx'
 
 // Daugdaug (Objective 1)
 import Settings from './pages/Daugdaug/Settings.jsx'
 import Notifications from './pages/Daugdaug/Notifications.jsx'
 import NewQuest from './pages/Daugdaug/NewQuest.jsx'
 
-// /admin/quests and /admin/users use Sanchez's pages (team decision);
-// Riley's QuestApproval and Hynes's Users stay in their folders, unrouted.
+// The three admin pages: Reports (Sanchez), Quest approval (Dela Cruz), Users (Daugdaug).
 
 function App() {
 

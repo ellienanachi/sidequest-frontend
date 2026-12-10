@@ -1,5 +1,5 @@
 // PendingQuestCard: one quest (title, poster, reward, size, location, deadline), with approve and reject while it waits.
-import { peso, titleCase } from '../../../../utils/format.js'
+import { peso, titleCase } from '../../../utils/format.js'
 import ApproveButton from './ApproveButton.jsx'
 import RejectForm from './RejectForm.jsx'
 

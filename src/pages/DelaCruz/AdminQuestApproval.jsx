@@ -1,9 +1,9 @@
-// Admin Quest Approval page: fetches GET /api/admin/quests?status=... and sends approve or reject.
+// Admin Quest Approval page (Dela Cruz): fetches GET /api/admin/quests?status=... and sends approve or reject.
 // The backend knows which admin is logged in, so we never send an admin id.
 import { useEffect, useState } from "react";
 import { getJson, postJson } from "../../utils/api.js";
-import QuestStatusTabs from "../../components/Sanchez/admin/quests/QuestStatusTabs.jsx";
-import PendingQuestList from "../../components/Sanchez/admin/quests/PendingQuestList.jsx";
+import QuestStatusTabs from "../../components/DelaCruz/admin/QuestStatusTabs.jsx";
+import PendingQuestList from "../../components/DelaCruz/admin/PendingQuestList.jsx";
 
 function AdminQuestApproval() {
   const [status, setStatus] = useState("PENDING");
