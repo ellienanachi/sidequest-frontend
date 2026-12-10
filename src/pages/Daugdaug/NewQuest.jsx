@@ -12,6 +12,7 @@ import { sizeFor } from '../../components/Daugdaug/newquest/sizeFor.js'
 
 const EMPTY = { title: '', description: '', categoryId: '', location: '', deadline: '', reward: '', photoUrl: '' }
 
+//Quest information
 function fromQuest(quest) {
   return {
     title: quest.title,
@@ -37,23 +38,46 @@ function findProblem(form) {
 function NewQuest() {
   const me = getMe()
   const navigate = useNavigate()
+
+  // /new-quest?edit=7 edits quest 7. Plain /new-quest posts a new one (editId is null).
   const [searchParams] = useSearchParams()
-  const editId = searchParams.get('edit') ? Number(searchParams.get('edit')) : null
-  const [result, setResult] = useState({ editId: undefined, categories: [], quest: null, error: '' })
+  let editId = null
+  if (searchParams.get('edit')) {
+    editId = Number(searchParams.get('edit'))
+  }
+
+  const [categories, setCategories] = useState([])
+  const [quest, setQuest] = useState(null) // the quest being edited
+  const [form, setForm] = useState(EMPTY)
+  const [loadedFor, setLoadedFor] = useState('nothing yet') // which editId the form was filled for
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
 
   useEffect(() => {
     let ignore = false
 
     async function loadForm() {
       try {
-        const [categories, quest] = await Promise.all([
-          getCategories(),
-          editId ? getJson('/quests/' + editId) : null,
-        ])
-        if (!ignore) setResult({ editId, categories, quest, error: '' })
+        const categoryData = await getCategories()
+        let questData = null
+        if (editId) {
+          questData = await getJson('/quests/' + editId)
+        }
+        if (!ignore) {
+          setCategories(categoryData)
+          setQuest(questData)
+          if (questData) {
+            setForm(fromQuest(questData))
+          } else {
+            setForm(EMPTY)
+          }
+          setError('')
+        }
       } catch (err) {
-        if (!ignore) setResult({ editId, categories: [], quest: null, error: err.message })
+        if (!ignore) setError(err.message)
       }
+      if (!ignore) setLoadedFor(editId)
     }
 
     loadForm()
@@ -62,58 +86,58 @@ function NewQuest() {
     }
   }, [editId])
 
-  const { categories, quest, error } = result
-  const loading = result.editId !== editId
-
-  async function submit(values) {
-    const body = {
-      categoryId: Number(values.categoryId),
-      title: values.title.trim(),
-      description: values.description.trim(),
-      reward: Number(values.reward),
-      location: values.location.trim(),
-      deadline: values.deadline + ':00',
-    }
-    const photo = values.photoUrl.trim()
-
-    if (editId) {
-      // imageUrls null keeps the photos it has; a list replaces them.
-      return putJson('/quests/' + editId, { ...body, imageUrls: photo ? [photo] : null })
-    }
-    const created = await postJson('/quests', body)
-    if (photo) await postJson('/quests/' + created.id + '/photos', { urls: [photo] })
-    return created
+  // Still loading, or the address changed to another quest that hasn't loaded yet.
+  if (loadedFor !== editId) {
+    return <p className="p-10 text-center text-lg">Loading...</p>
   }
-
-  const [form, setForm] = useState(null) // null = not touched yet
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState('')
-
-  if (loading) return <p className="p-10 text-center text-lg">Loading...</p>
-  if (error) return <p className="p-10 text-center text-lg text-[#8a2f2f]">{error}</p>
+  if (error) {
+    return <p className="p-10 text-center text-lg text-[#8a2f2f]">{error}</p>
+  }
   if (editId && quest.posterId !== me.id) {
     return <p className="p-10 text-center text-lg text-[#8a2f2f]">You can only edit your own quests.</p>
   }
 
-  const shown = form || (quest ? fromQuest(quest) : EMPTY)
-
+  // One handler for every box: name says which one changed.
   function handleChange(name, value) {
-    setForm({ ...shown, [name]: value })
+    setForm({ ...form, [name]: value })
     setProblem('')
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
-    const found = findProblem(shown)
+    const found = findProblem(form)
     if (found) {
       setProblem(found)
       return
     }
+
+    const body = {
+      categoryId: Number(form.categoryId),
+      title: form.title.trim(),
+      description: form.description.trim(),
+      reward: Number(form.reward),
+      location: form.location.trim(),
+      deadline: form.deadline + ':00',
+    }
+    const photo = form.photoUrl.trim()
+
     setBusy(true)
     try {
-      const saved = await submit(shown)
-      // Posting spent energy; keep the saved account's number right (editing is free).
-      if (!editId) saveUser({ ...me, energy: me.energy - sizeFor(saved.reward).energy })
+      if (editId) {
+        // imageUrls null keeps the photos it has; a list replaces them. Editing is free.
+        let imageUrls = null
+        if (photo) {
+          imageUrls = [photo]
+        }
+        await putJson('/quests/' + editId, { ...body, imageUrls: imageUrls })
+      } else {
+        const created = await postJson('/quests', body)
+        if (photo) {
+          await postJson('/quests/' + created.id + '/photos', { urls: [photo] })
+        }
+        // Posting spent energy; keep the saved account's number right.
+        saveUser({ ...me, energy: me.energy - sizeFor(created.reward).energy })
+      }
       // My Quests shows it as "Pending approval" until an admin decides.
       navigate('/my-quests')
     } catch (err) {
@@ -131,10 +155,10 @@ function NewQuest() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <QuestDetailsForm form={shown} categories={categories} onChange={handleChange} />
+        <QuestDetailsForm form={form} categories={categories} onChange={handleChange} />
         <div className="flex flex-col gap-3">
           <RewardPanel
-            form={shown}
+            form={form}
             onChange={handleChange}
             energy={me.energy}
             editing={Boolean(editId)}

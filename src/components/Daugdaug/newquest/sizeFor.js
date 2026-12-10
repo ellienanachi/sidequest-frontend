@@ -2,5 +2,12 @@
 import { SIZES } from '../../../utils/lookups.js'
 
 export function sizeFor(reward) {
-  return SIZES.find((s) => reward >= s.minReward && (s.maxReward === null || reward <= s.maxReward)) || null
+  for (const s of SIZES) {
+    const aboveMin = reward >= s.minReward
+    const belowMax = s.maxReward === null || reward <= s.maxReward
+    if (aboveMin && belowMax) {
+      return s
+    }
+  }
+  return null
 }

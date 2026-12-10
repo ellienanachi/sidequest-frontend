@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react'
 import {
   Bell,
+  Bookmark,
   ChevronRight,
   CircleUser,
   ClipboardCheck,
@@ -27,6 +28,7 @@ const STUDENT_SECTIONS = [
       { to: '/quests', label: 'Quests', Icon: Target },
       { to: '/my-quests', label: 'My Quests', Icon: Target },
       { to: '/new-quest', label: 'New Quest', Icon: Plus },
+      { to: '/saved', label: 'Saved Quests', Icon: Bookmark },
     ],
   },
   {

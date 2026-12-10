@@ -6,9 +6,31 @@ import { sizeFor } from './sizeFor.js'
 
 function RewardPanel({ form, onChange, energy, editing, busy, onCancel }) {
   const reward = Number(form.reward)
-  const size = sizeFor(reward)
-  const range = size ? peso(size.minReward) + (size.maxReward ? '–' + peso(size.maxReward) : '+') : ''
+  const size = sizeFor(reward) // null when the reward is under ₱30
   const tooPoor = !editing && size !== null && energy < size.energy
+
+  // The line under the reward box, e.g. "₱101–₱350 for Medium".
+  let sizeText = 'The smallest reward is ' + peso(30) + '.'
+  if (size && size.maxReward) {
+    sizeText = peso(size.minReward) + '–' + peso(size.maxReward) + ' for ' + titleCase(size.size)
+  } else if (size) {
+    sizeText = peso(size.minReward) + '+ for ' + titleCase(size.size)
+  }
+
+  // The energy line above the buttons.
+  let energyText = 'Posting costs 1 to 3 energy · You have ' + energy
+  if (editing) {
+    energyText = 'Editing is free.'
+  } else if (size) {
+    energyText = 'Posting costs ' + size.energy + ' energy · You have ' + energy
+  }
+
+  let submitText = 'Submit for approval'
+  if (busy) {
+    submitText = 'Sending...'
+  } else if (editing) {
+    submitText = 'Save changes'
+  }
 
   return (
     <>
@@ -24,9 +46,7 @@ function RewardPanel({ form, onChange, energy, editing, busy, onCancel }) {
             required
             className={FIELD}
             />
-            <span className="text-sm">
-            {size ? range + ' for ' + titleCase(size.size) : 'The smallest reward is ' + peso(30) + '.'}
-            </span>
+            <span className="text-sm">{sizeText}</span>
         </label>
 
         <label className={LABEL}>
@@ -45,11 +65,7 @@ function RewardPanel({ form, onChange, energy, editing, busy, onCancel }) {
         </label>
 
         <p className={'rounded-[12px] px-4 py-2 text-base ' + (tooPoor ? 'bg-[#f3dcd6] text-[#8a2f2f]' : 'bg-[#ddd6c3]')}>
-            {editing
-            ? 'Editing is free.'
-            : size
-                ? 'Posting costs ' + size.energy + ' energy · You have ' + energy
-                : 'Posting costs 1 to 3 energy · You have ' + energy}
+            {energyText}
             {tooPoor && <><br />Not enough energy for a {size.size.toLowerCase()} quest.</>}
         </p>
 
@@ -59,7 +75,7 @@ function RewardPanel({ form, onChange, energy, editing, busy, onCancel }) {
             disabled={busy || tooPoor}
             className="flex-1 rounded-[12px] bg-[#1e3b2f] px-4 py-2.5 text-lg text-[#f5f0e6] hover:bg-[#2c5143] disabled:opacity-50"
             >
-            {busy ? 'Sending...' : editing ? 'Save changes' : 'Submit for approval'}
+            {submitText}
             </button>
             <button type="button" onClick={onCancel} className="rounded-[12px] bg-[#f5f0e6] px-4 py-2.5 text-lg">
             Cancel
