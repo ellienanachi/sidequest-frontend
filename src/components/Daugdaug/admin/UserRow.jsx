@@ -3,14 +3,24 @@ import { Link } from 'react-router'
 import { titleCase } from '../../../utils/format.js'
 import ModerateForm from './ModerateForm.jsx'
 import ReinstateButton from './ReinstateButton.jsx'
+import AccountReview from './AccountReview.jsx'
 
-function UserRow({ user, onModerate, onReinstate }) {
+function UserRow({ user, verification, onModerate, onReinstate, onApprove, onDisapprove }) {
   // Which buttons this user gets depends on their role and status (the backend's rules).
   let actions
   if (user.role === 'ADMIN') {
     actions = <span className="text-base text-[#526044]">Admin</span>
+  } else if (user.status === 'PENDING' && verification) {
+    // A new account whose ID check waits for an admin.
+    actions = (
+      <AccountReview
+        onApprove={() => onApprove(verification.id)}
+        onDisapprove={() => onDisapprove(verification.id)}
+      />
+    )
   } else if (user.status === 'PENDING') {
-    actions = <span className="text-base text-[#526044]">Waiting for ID check</span>
+    // Disapproved: the student has to send a new ID photo first.
+    actions = <span className="text-base text-[#526044]">Disapproved · waiting for a new ID photo</span>
   } else {
     actions = (
       <div className="flex flex-wrap items-start gap-2">
