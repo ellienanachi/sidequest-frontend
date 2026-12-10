@@ -123,11 +123,12 @@ function Messages() {
     })
   }
 
+  // On a phone the chat list sits above the chat. From md up they are side by side.
   return (
-    <div className="flex h-[calc(100vh-72px)] flex-col gap-4">
+    <div className="flex flex-col gap-4 md:h-[calc(100vh-72px)]">
       <h1 className="font-display text-4xl">Messages</h1>
-      <div className="flex min-h-0 flex-1 gap-5">
-        <aside className="w-[345px] shrink-0 overflow-y-auto rounded-[17px] border-[3px] border-[#1e3b2f] p-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 md:flex-row">
+        <aside className="max-h-64 overflow-y-auto rounded-[17px] border-[3px] border-[#1e3b2f] p-4 md:max-h-none md:w-[345px] md:shrink-0">
           {loading && <p>Loading chats...</p>}
           {error && <p className="text-[#8f2d2d]">{error}</p>}
           {!loading && !error && (
